@@ -1,6 +1,6 @@
 /*
- * VERSI GABUNGAN SATU FILE (ONLINE RUNNER) — TUGAS BESAR ALGORITMA & PEMROGRAMAN
- * Kelompok 20 — Kelas E (Program Studi Informatika, Universitas Muhammadiyah Malang)
+ * VERSI GABUNGAN SATU FILE (ONLINE RUNNER) - TUGAS BESAR ALGORITMA & PEMROGRAMAN
+ * Kelompok 20 - Kelas E (Program Studi Informatika, Universitas Muhammadiyah Malang)
  *
  * Anggota:
  *   1. Anabela Salmaa Naifah  (202510370110295)
@@ -19,9 +19,8 @@
  * Catatan: Jika dijalankan di sandbox dengan STDIN kosong (mis. OneCompiler tanpa input),
  * program otomatis menampilkan ringkasan dataset, verifikasi 10/10, dan tabel benchmark.
  *
- * Versi modular 9 file, CSV, 6 grafik, laporan PDF, & Google Colab:
- *   GitHub : [ISI LINK GITHUB SETELAH DIUNGGAH]
- *   Colab  : [ISI LINK COLAB SETELAH DIUNGGAH]
+ * Repositori GitHub lengkap (kode modular 9 file, CSV, grafik, laporan):
+ *   https://github.com/alkusuma05/tb-alpro-kel20-perpustakaan
  */
 
 import java.io.IOException;
@@ -42,7 +41,7 @@ import java.util.Scanner;
 // ============================================================================
 
 /**
- * Program utama Tugas Besar Algoritma dan Pemrograman — Kelompok 20 (Kelas E).
+ * Program utama Tugas Besar Algoritma dan Pemrograman - Kelompok 20 (Kelas E).
  * Anggota:
  *   1. Anabela Salmaa Naifah  (202510370110295)
  *   2. Fajar Aisyah Al Kusuma (202510370110236)
@@ -52,19 +51,24 @@ import java.util.Scanner;
  * Sorting     : Selection Sort dan Shell Sort
  * Searching   : Linear Search dan Interpolation Search
  *
- * Mode argumen CLI (opsional, berguna untuk Google Colab / otomasi):
- *   java -cp out Main --generate   : cetak & ekspor dataset 10.000 Tahun Terbit
- *   java -cp out Main --verify     : jalankan verifikasi otomatis & edge case
- *   java -cp out Main --benchmark  : jalankan seluruh 24 + 32 skenario & ekspor CSV
- * Tanpa argumen: membuka menu interaktif untuk demo langsung / rekaman video.
+ * Argumen baris perintah opsional:
+ *   java -cp out Main --generate   : cetak ringkasan dan ekspor dataset 10.000 baris
+ *   java -cp out Main --verify     : jalankan 10 pemeriksaan kebenaran otomatis
+ *   java -cp out Main --benchmark  : jalankan 24 + 32 skenario dan ekspor CSV
+ * Tanpa argumen: membuka menu interaktif 0-5 untuk demo langsung atau video.
  */
 public class Main {
 
+    /**
+     * Titik masuk utama program Java.
+     */
     public static void main(String[] args) throws IOException {
+        // Bangkitkan dataset utama 10.000 Tahun Terbit sekali di awal (seed Random 42).
         DataGenerator.DatasetInfo info = DataGenerator.generateDefault();
 
+        // Jika ada argumen CLI, jalankan mode otomatis yang sesuai lalu keluar.
         if (args.length > 0) {
-            String mode = args[0].toLowerCase();
+            String mode = args[0].toLowerCase(); // normalkan ke huruf kecil
             switch (mode) {
                 case "--generate":
                     cetakHeader();
@@ -75,7 +79,7 @@ public class Main {
                 case "--verify":
                     cetakHeader();
                     boolean ok = BenchmarkRunner.jalankanVerifikasiOtomatis(info);
-                    System.exit(ok ? 0 : 1);
+                    System.exit(ok ? 0 : 1); // kode 0 jika semua tes lulus, 1 jika ada yang gagal
                     return;
                 case "--benchmark":
                     cetakHeader();
@@ -91,9 +95,13 @@ public class Main {
             }
         }
 
+        // Bila tanpa argumen, tampilkan menu interaktif bagi pengguna.
         jalankanMenuInteraktif(info);
     }
 
+    /**
+     * Menampilkan informasi singkat identitas kelompok dan studi kasus di konsol.
+     */
     private static void cetakHeader() {
         System.out.println("========================================================================");
         System.out.println("  TUGAS BESAR ALGORITMA DAN PEMROGRAMAN - KELOMPOK 20 (KELAS E)");
@@ -103,8 +111,11 @@ public class Main {
         System.out.println("========================================================================");
     }
 
+    /**
+     * Loop menu interaktif 0-5 untuk demo pembangkitan data, trace, dan pengujian target.
+     */
     private static void jalankanMenuInteraktif(DataGenerator.DatasetInfo info) throws IOException {
-        Scanner scanner = new Scanner(System.in);
+        Scanner scanner = new Scanner(System.in); // pembaca input keyboard pengguna
 
         boolean sudahAdaInput = false;
         while (true) {
@@ -118,7 +129,7 @@ public class Main {
             System.out.println("  [0] Keluar");
             System.out.println("------------------------------------------------------------------------");
 
-            Integer pilihanBox = bacaIntOpsional(scanner, "Pilih menu (0-5): ");
+            Integer pilihanBox = bacaIntOpsional(scanner, "Pilih menu (0-5): "); // baca pilihan menu
             if (pilihanBox == null) {
                 System.out.println();
                 if (!sudahAdaInput) {
@@ -161,11 +172,18 @@ public class Main {
         }
     }
 
+    /**
+     * Menampilkan tahun dengan jumlah kemunculan paling sedikit dan paling banyak.
+     */
     private static void tampilkanRingkasanDistribusi(DataGenerator.DatasetInfo info) {
         int[] freq = DatasetHelper.hitungFrekuensiRentang(
                 info.data, info.nilaiMinimumBatas, info.nilaiMaksimumBatas);
-        int minF = freq[0], maxF = freq[0];
-        int tahunMinF = info.nilaiMinimumBatas, tahunMaxF = info.nilaiMinimumBatas;
+        int minF = freq[0];                      // frekuensi terendah sementara
+        int maxF = freq[0];                      // frekuensi tertinggi sementara
+        int tahunMinF = info.nilaiMinimumBatas;  // tahun dengan frekuensi terendah
+        int tahunMaxF = info.nilaiMinimumBatas;  // tahun dengan frekuensi tertinggi
+
+        // Telusuri seluruh 37 slot tahun (1990-2026).
         for (int i = 1; i < freq.length; i++) {
             int th = info.nilaiMinimumBatas + i;
             if (freq[i] < minF) {
@@ -182,27 +200,38 @@ public class Main {
         System.out.println("  Frekuensi tertinggi : tahun " + tahunMaxF + " (" + maxF + " buku)");
     }
 
+    /**
+     * Demo visual memakai 8 sampel tahun terbit agar langkah tiap algoritma mudah dijelaskan.
+     */
     private static void demoTraceKecil() {
         int[] sampel = {2019, 1998, 2025, 2004, 2012, 1991, 2021, 2008};
 
+        // 1. Trace Selection Sort pada salinan pertama.
         System.out.println("--- Trace Selection Sort (Ascending) ---");
         int[] salinSel = DatasetHelper.salinArray(sampel);
         SelectionSort.sortAscendingWithTrace(salinSel);
 
+        // 2. Trace Shell Sort pada salinan kedua agar mulai dari kondisi acak yang sama.
         System.out.println("\n--- Trace Shell Sort (Ascending, Gap n/2 -> 1) ---");
         int[] salinShl = DatasetHelper.salinArray(sampel);
         ShellSort.sortAscendingWithTrace(salinShl);
 
+        // 3. Trace Linear Search untuk target yang ada (2021).
         System.out.println("\n--- Trace Linear Search (target = 2021) ---");
         LinearSearch.searchWithTrace(salinShl, 2021);
 
+        // 4. Trace Interpolation Search untuk target yang ada (2021).
         System.out.println("\n--- Trace Interpolation Search (target = 2021) ---");
         InterpolationSearch.searchWithTrace(salinShl, 2021);
 
+        // 5. Trace Interpolation Search untuk target di luar rentang (2030).
         System.out.println("\n--- Trace Interpolation Search (target tidak ditemukan = 2030) ---");
         InterpolationSearch.searchWithTrace(salinShl, 2030);
     }
 
+    /**
+     * Demo interaktif: pengguna memilih ukuran array dan target tahun yang dicari.
+     */
     private static void demoUkuranPilihan(Scanner scanner, DataGenerator.DatasetInfo info) {
         System.out.println("Pilih ukuran subset: 100 | 1000 | 5000 | 10000");
         int n = bacaInt(scanner, "Ukuran data: ");
@@ -211,6 +240,7 @@ public class Main {
             return;
         }
 
+        // Ambil awalan array dan siapkan dua salinan identik untuk kedua algoritma sorting.
         int[] awal = DatasetHelper.ambilAwalan(info.data, n);
         int[] arrSel = DatasetHelper.salinArray(awal);
         int[] arrShl = DatasetHelper.salinArray(awal);
@@ -218,6 +248,7 @@ public class Main {
         System.out.println("\n[1] Pengurutan Ascending (n=" + n + ")");
         DatasetHelper.tampilkanSebagian("Sebelum sorting ", awal, 15, 5);
 
+        // Jalankan Selection Sort dan Shell Sort secara terpisah pada salinannya masing-masing.
         Metrics.SortResult resSel = SelectionSort.sortAscending(arrSel);
         Metrics.SortResult resShl = ShellSort.sortAscending(arrShl);
 
@@ -232,17 +263,20 @@ public class Main {
                 + " | shift = " + resShl.secondaryOps
                 + " | valid = " + DatasetHelper.isSortedAscending(arrShl));
 
+        // Tampilkan contoh target valid agar pengguna mudah mencoba posisi awal, tengah, akhir.
         System.out.println("\n[2] Pencarian pada data terurut (contoh nilai tersedia: awal="
                 + arrShl[0] + ", tengah=" + arrShl[n / 2] + ", akhir=" + arrShl[n - 1]
                 + ", tidak ada=2030)");
         int target = bacaInt(scanner, "Masukkan target tahun terbit: ");
 
+        // Uji kedua algoritma pencarian pada array terurut dan target yang sama persis.
         Metrics.SearchResult rLin = LinearSearch.search(arrShl, target);
         Metrics.SearchResult rInt = InterpolationSearch.search(arrShl, target);
 
         tampilkanHasilCari("Linear Search", target, rLin);
         tampilkanHasilCari("Interpolation Search", target, rInt);
 
+        // Jelaskan secara otomatis bila kedua algoritma menunjuk indeks berbeda akibat duplikasi.
         if (rLin.foundIndex >= 0 && rInt.foundIndex >= 0 && rLin.foundIndex != rInt.foundIndex) {
             int freq = DatasetHelper.hitungKemunculan(arrShl, target);
             System.out.println("Catatan duplikasi: tahun " + target + " muncul " + freq
@@ -251,6 +285,9 @@ public class Main {
         }
     }
 
+    /**
+     * Menampilkan satu baris ringkasan hasil pencarian dengan pesan jelas bila gagal.
+     */
     private static void tampilkanHasilCari(String nama, int target, Metrics.SearchResult res) {
         if (res.foundIndex >= 0) {
             System.out.println(nama + " : DITEMUKAN tahun " + target
@@ -266,6 +303,10 @@ public class Main {
         }
     }
 
+    /**
+     * Versi aman pembaca menu: mengembalikan null jika aliran STDIN sudah habis (EOF),
+     * sehingga sandbox tanpa input interaktif bisa langsung menjalankan demo otomatis.
+     */
     private static Integer bacaIntOpsional(Scanner scanner, String pesan) {
         while (true) {
             System.out.print(pesan);
@@ -284,12 +325,15 @@ public class Main {
         }
     }
 
+    /**
+     * Membaca bilangan bulat dari input pengguna dengan pencegahan error non-angka.
+     */
     private static int bacaInt(Scanner scanner, String pesan) {
         while (true) {
             System.out.print(pesan);
-            String baris = scanner.nextLine().trim();
+            String baris = scanner.nextLine().trim(); // baca satu baris dan buang spasi tepi
             try {
-                return Integer.parseInt(baris);
+                return Integer.parseInt(baris); // konversi teks ke integer
             } catch (NumberFormatException e) {
                 System.out.println("Input harus berupa bilangan bulat. Coba lagi.");
             }
@@ -302,31 +346,34 @@ public class Main {
 // ============================================================================
 
 /**
- * Pembangkit data numerik acak sesuai Panduan Tugas Besar Algoritma dan Pemrograman.
+ * Pembangkit data numerik acak sesuai Panduan Tugas Besar halaman 3-4.
  * Untuk Kelompok 20 (Kelas E), studi kasus ditetapkan ke kode 2 (Perpustakaan)
- * dengan atribut Tahun Terbit pada rentang 1990 sampai 2026 dan seed Random(42)
- * agar dataset bisa direproduksi identik di komputer mana pun.
+ * dengan atribut Tahun Terbit rentang 1990 sampai 2026 serta seed Random(42)
+ * supaya seluruh 10.000 data dapat direproduksi identik di perangkat mana pun.
  */
 class DataGenerator {
 
     // Konstanta konfigurasi resmi Kelompok 20.
-    public static final int STUDI_KASUS_DEFAULT = 2; // 2 = Perpustakaan
-    public static final int JUMLAH_DATA_DEFAULT = 10000;
-    public static final long SEED_DEFAULT = 42L;
+    public static final int STUDI_KASUS_DEFAULT = 2;    // 2 = Perpustakaan
+    public static final int JUMLAH_DATA_DEFAULT = 10000; // jumlah elemen dataset utama
+    public static final long SEED_DEFAULT = 42L;         // seed tetap agar hasil konsisten
 
     /**
-     * Metadata deskriptif hasil pembangkitan agar informasi kasus tidak tersebar.
+     * Wadah metadata dan isi array dataset agar informasi studi kasus mudah dibawa bersama.
      */
     public static class DatasetInfo {
-        public final int studiKasus;
-        public final String namaKasus;
-        public final String atribut;
-        public final int nilaiMinimumBatas;
-        public final int nilaiMaksimumBatas;
-        public final int[] data;
-        public final int minAktual;
-        public final int maxAktual;
+        public final int studiKasus;         // kode studi kasus (1-6)
+        public final String namaKasus;       // nama studi kasus (Perpustakaan)
+        public final String atribut;         // nama atribut numerik (Tahun Terbit)
+        public final int nilaiMinimumBatas;  // batas bawah rentang aturan (1990)
+        public final int nilaiMaksimumBatas; // batas atas rentang aturan (2026)
+        public final int[] data;             // array satu dimensi hasil pembangkitan
+        public final int minAktual;          // nilai terkecil yang benar-benar muncul
+        public final int maxAktual;          // nilai terbesar yang benar-benar muncul
 
+        /**
+         * Menyimpan seluruh informasi dataset ke objek tak berubah (immutable).
+         */
         public DatasetInfo(
                 int studiKasus,
                 String namaKasus,
@@ -356,18 +403,20 @@ class DataGenerator {
 
     /**
      * Mengikuti struktur switch-case pada Panduan Tugas Besar halaman 3-4.
-     * Disediakan parameter agar mudah dipakai ulang saat pengujian atau verifikasi.
+     * Menerima parameter agar tetap fleksibel untuk pengujian maupun verifikasi.
      */
     public static DatasetInfo generate(int studiKasus, int jumlahData, long seed) {
+        // Pastikan ukuran dataset positif sebelum mengalokasikan array.
         if (jumlahData <= 0) {
             throw new IllegalArgumentException("Jumlah data harus lebih dari 0.");
         }
 
-        String namaKasus;
-        String atribut;
-        int nilaiMinimum;
-        int nilaiMaksimum;
+        String namaKasus;  // label studi kasus sesuai kode
+        String atribut;    // label atribut numerik sesuai kode
+        int nilaiMinimum;  // batas minimum inklusif
+        int nilaiMaksimum; // batas maksimum inklusif
 
+        // Tentukan rentang nilai berdasarkan kode studi kasus (1-6).
         switch (studiKasus) {
             case 1:
                 namaKasus = "Manajemen Mahasiswa";
@@ -409,23 +458,24 @@ class DataGenerator {
                 throw new IllegalArgumentException("Studi kasus tidak valid: " + studiKasus);
         }
 
-        Random rand = new Random(seed);
-        int[] data = new int[jumlahData];
+        Random rand = new Random(seed);  // generator pseudo-acak berseed tetap
+        int[] data = new int[jumlahData]; // alokasi array satu dimensi int[]
 
-        // Pembangkitan angka bulat dalam rentang inklusif [nilaiMinimum, nilaiMaksimum].
+        // Isi seluruh elemen dengan angka acak inklusif [nilaiMinimum, nilaiMaksimum].
+        // Rumus +1 memastikan batas maksimum (tahun 2026) juga dapat terpilih.
         for (int i = 0; i < jumlahData; i++) {
             data[i] = nilaiMinimum + rand.nextInt(nilaiMaksimum - nilaiMinimum + 1);
         }
 
-        // Hitung min dan max aktual untuk validasi cepat bahwa rentang sesuai panduan.
+        // Cari nilai minimum dan maksimum aktual untuk validasi bahwa data sesuai rentang.
         int min = data[0];
         int max = data[0];
         for (int i = 1; i < jumlahData; i++) {
             if (data[i] < min) {
-                min = data[i];
+                min = data[i]; // perbarui minimum jika ditemukan lebih kecil
             }
             if (data[i] > max) {
-                max = data[i];
+                max = data[i]; // perbarui maksimum jika ditemukan lebih besar
             }
         }
 
@@ -434,7 +484,7 @@ class DataGenerator {
     }
 
     /**
-     * Menampilkan ringkasan pembangkitan data sesuai format pemeriksaan Panduan halaman 4.
+     * Mencetak ringkasan pembangkitan data sesuai langkah pemeriksaan Panduan halaman 4.
      */
     public static void cetakRingkasan(DatasetInfo info) {
         System.out.println("STUDI KASUS: " + info.namaKasus);
@@ -443,6 +493,7 @@ class DataGenerator {
         System.out.println("Jumlah data: " + info.data.length);
         System.out.println("Seed Random: " + SEED_DEFAULT);
 
+        // Cetak 20 elemen pertama sebagai sampel inspeksi visual.
         int tampil = Math.min(20, info.data.length);
         System.out.println("\n" + tampil + " data pertama:");
         for (int i = 0; i < tampil; i++) {
@@ -450,6 +501,7 @@ class DataGenerator {
         }
         System.out.println();
 
+        // Hitung banyak tahun unik serta rata-rata duplikasi per tahun.
         int jumlahUnik = DatasetHelper.hitungJumlahNilaiUnik(info.data);
         double rataDuplikat = (double) info.data.length / jumlahUnik;
         System.out.println("\nNilai minimum: " + info.minAktual);
@@ -459,28 +511,31 @@ class DataGenerator {
     }
 
     /**
-     * Menyimpan dataset utama ke CSV agar dapat diperiksa atau dibuatkan histogram di Python/Colab.
+     * Menyimpan seluruh dataset ke file CSV agar mudah dicek ulang atau dibuatkan grafik.
      */
     public static void simpanKeCsv(DatasetInfo info, Path pathFile) throws IOException {
+        // Buat folder tujuan bila belum ada.
         if (pathFile.getParent() != null) {
             Files.createDirectories(pathFile.getParent());
         }
+        // Gunakan try-with-resources agar file selalu tertutup otomatis setelah ditulis.
         try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(pathFile))) {
-            out.println("index,tahun_terbit");
+            out.println("index,tahun_terbit"); // tulis baris judul kolom (header CSV)
             for (int i = 0; i < info.data.length; i++) {
-                out.println(i + "," + info.data[i]);
+                out.println(i + "," + info.data[i]); // tulis pasangan indeks dan tahun terbit
             }
         }
     }
 
     /**
-     * Entry point mandiri sehingga DataGenerator.java bisa dijalankan terpisah sesuai Panduan.
+     * Entry point mandiri agar DataGenerator.java bisa dijalankan terpisah sesuai Panduan.
      * Tambahkan argumen --export untuk ikut menulis file data/tahun_terbit_10000.csv.
      */
     public static void main(String[] args) throws IOException {
-        DatasetInfo info = generateDefault();
-        cetakRingkasan(info);
+        DatasetInfo info = generateDefault(); // bangkitkan 10.000 data Tahun Terbit
+        cetakRingkasan(info);                 // cetak ringkasan ke layar
 
+        // Periksa apakah pengguna menyertakan flag --export.
         boolean exportCsv = false;
         for (String arg : args) {
             if ("--export".equalsIgnoreCase(arg)) {
@@ -500,108 +555,114 @@ class DataGenerator {
 // ============================================================================
 
 /**
- * Kumpulan fungsi bantu untuk pengolahan array satu dimensi, validasi hasil,
- * serta pencetakan sebagian elemen tanpa memakai fungsi sorting/searching bawaan Java.
+ * Kumpulan fungsi bantu untuk memotong subset, menyalin/membalik array, memvalidasi
+ * hasil sorting, serta menghitung statistik distribusi tanpa fungsi sort/search bawaan Java.
  */
 class DatasetHelper {
 
     /**
-     * Mengambil awalan array utama sepanjang n elemen (misalnya 100, 1.000, 5.000, 10.000),
+     * Mengambil awalan array utama sepanjang jumlah elemen tertentu (100, 1.000, 5.000, 10.000)
      * sesuai petunjuk pembagian data pada Panduan Tugas Besar halaman 4.
      */
     public static int[] ambilAwalan(int[] sumber, int panjang) {
+        // Cegah panjang negatif atau melebihi kapasitas array sumber.
         if (panjang < 0 || panjang > sumber.length) {
             throw new IllegalArgumentException(
                     "Panjang subset (" + panjang + ") di luar batas array (" + sumber.length + ").");
         }
-        int[] hasil = new int[panjang];
+        int[] hasil = new int[panjang]; // alokasi array subset baru
         for (int i = 0; i < panjang; i++) {
-            hasil[i] = sumber[i];
+            hasil[i] = sumber[i]; // salin elemen dari indeks 0 hingga panjang - 1
         }
         return hasil;
     }
 
     /**
-     * Membuat salinan baru agar array awal tidak berubah antar pengulangan eksperimen.
+     * Membuat salinan identik dari array agar array sumber tidak termodifikasi
+     * saat pengujian diulang berkali-kali.
      */
     public static int[] salinArray(int[] sumber) {
-        int[] salinan = new int[sumber.length];
+        int[] salinan = new int[sumber.length]; // alokasi array baru seukuran sumber
         for (int i = 0; i < sumber.length; i++) {
-            salinan[i] = sumber[i];
+            salinan[i] = sumber[i]; // salin tiap elemen satu per satu
         }
         return salinan;
     }
 
     /**
-     * Membalik array yang sudah terurut ascending untuk menghasilkan kondisi Descending.
+     * Membalik urutan array (biasanya dipakai pada array ascending untuk membuat
+     * kondisi input Descending pada pengujian sorting).
      */
     public static int[] balikArray(int[] sumber) {
-        int[] hasil = new int[sumber.length];
+        int[] hasil = new int[sumber.length]; // alokasi array hasil pembalikan
         for (int i = 0; i < sumber.length; i++) {
-            hasil[i] = sumber[sumber.length - 1 - i];
+            hasil[i] = sumber[sumber.length - 1 - i]; // ambil dari belakang ke depan
         }
         return hasil;
     }
 
     /**
-     * Memeriksa secara manual apakah array sudah terurut menaik (ascending).
+     * Memeriksa apakah setiap elemen selalu lebih besar atau sama dengan elemen sebelumnya.
      */
     public static boolean isSortedAscending(int[] arr) {
         for (int i = 1; i < arr.length; i++) {
-            if (arr[i] < arr[i - 1]) {
+            if (arr[i] < arr[i - 1]) { // ditemukan pelanggaran urutan menaik
                 return false;
             }
         }
-        return true;
+        return true; // seluruh pasangan bersebelahan sudah terurut ascending
     }
 
     /**
-     * Memeriksa secara manual apakah array sudah terurut menurun (descending).
+     * Memeriksa apakah setiap elemen selalu lebih kecil atau sama dengan elemen sebelumnya.
      */
     public static boolean isSortedDescending(int[] arr) {
         for (int i = 1; i < arr.length; i++) {
-            if (arr[i] > arr[i - 1]) {
+            if (arr[i] > arr[i - 1]) { // ditemukan pelanggaran urutan menurun
                 return false;
             }
         }
-        return true;
+        return true; // seluruh pasangan sudah terurut descending
     }
 
     /**
-     * Memastikan dua array memiliki elemen dan frekuensi kemunculan yang persis sama.
-     * Dipakai untuk memvalidasi bahwa proses sorting tidak menghilangkan atau mengubah data.
+     * Memastikan dua array berisi elemen dan jumlah kemunculan (multiset) yang persis sama.
+     * Dipakai untuk membuktikan algoritma sorting tidak menghilangkan atau mengubah data.
      */
     public static boolean memilikiIsiIdentik(int[] awal, int[] akhir) {
+        // Jika panjangnya berbeda, isinya pasti tidak identik.
         if (awal.length != akhir.length) {
             return false;
         }
-        Map<Integer, Integer> frekuensi = new HashMap<>();
+        Map<Integer, Integer> frekuensi = new HashMap<>(); // tabel hitung frekuensi nilai awal
         for (int nilai : awal) {
-            frekuensi.put(nilai, frekuensi.getOrDefault(nilai, 0) + 1);
+            frekuensi.put(nilai, frekuensi.getOrDefault(nilai, 0) + 1); // tambah 1 hitungan
         }
+        // Kurangi hitungan berdasarkan setiap nilai pada array akhir.
         for (int nilai : akhir) {
             Integer sisa = frekuensi.get(nilai);
             if (sisa == null || sisa == 0) {
-                return false;
+                return false; // ada nilai asing atau jumlahnya berlebih
             }
             if (sisa == 1) {
-                frekuensi.remove(nilai);
+                frekuensi.remove(nilai); // hapus kunci bila hitungannya sudah nol
             } else {
-                frekuensi.put(nilai, sisa - 1);
+                frekuensi.put(nilai, sisa - 1); // kurangi sisa kemunculan sebanyak 1
             }
         }
-        return frekuensi.isEmpty();
+        return frekuensi.isEmpty(); // identik bila seluruh hitungan tepat habis
     }
 
     /**
-     * Membandingkan kesamaan urutan dan nilai setiap indeks dari dua array.
+     * Membandingkan kesamaan nilai pada setiap indeks dari dua array (cek konsistensi
+     * hasil antara Selection Sort dan Shell Sort).
      */
     public static boolean samaPersis(int[] a, int[] b) {
         if (a.length != b.length) {
             return false;
         }
         for (int i = 0; i < a.length; i++) {
-            if (a[i] != b[i]) {
+            if (a[i] != b[i]) { // perbedaan ditemukan pada indeks i
                 return false;
             }
         }
@@ -609,91 +670,91 @@ class DatasetHelper {
     }
 
     /**
-     * Menghitung jumlah nilai unik pada dataset (untuk Tahun Terbit 1990-2026 maksimal 37 nilai).
+     * Menghitung berapa banyak nilai tahun yang berbeda di dalam array.
      */
     public static int hitungJumlahNilaiUnik(int[] arr) {
-        Map<Integer, Integer> peta = new HashMap<>();
+        Map<Integer, Integer> peta = new HashMap<>(); // gunakan kunci HashMap sebagai himpunan unik
         for (int nilai : arr) {
             peta.put(nilai, peta.getOrDefault(nilai, 0) + 1);
         }
-        return peta.size();
+        return peta.size(); // jumlah kunci berbeda adalah jumlah nilai unik
     }
 
     /**
-     * Menghitung frekuensi kemunculan setiap tahun pada rentang inklusif [tahunMin, tahunMax].
-     * Indeks 0 mewakili tahunMin, indeks terakhir mewakili tahunMax.
+     * Menghitung frekuensi tiap tahun pada rentang inklusif [tahunMin, tahunMax].
+     * Indeks 0 mewakili tahunMin dan indeks terakhir mewakili tahunMax.
      */
     public static int[] hitungFrekuensiRentang(int[] arr, int tahunMin, int tahunMax) {
-        int[] hitung = new int[tahunMax - tahunMin + 1];
+        int[] hitung = new int[tahunMax - tahunMin + 1]; // 37 slot untuk rentang 1990-2026
         for (int nilai : arr) {
             if (nilai >= tahunMin && nilai <= tahunMax) {
-                hitung[nilai - tahunMin]++;
+                hitung[nilai - tahunMin]++; // petakan tahun ke indeks slot dan tambah 1
             }
         }
         return hitung;
     }
 
     /**
-     * Mencari indeks pertama kemunculan target untuk keperluan diagnostik duplikasi
-     * (dipanggil di luar pengukuran waktu benchmark).
+     * Mencari indeks pertama kemunculan target untuk diagnostik duplikasi
+     * (selalu dipanggil di luar zona pengukuran waktu benchmark).
      */
     public static int indeksKemunculanPertama(int[] arr, int target) {
         for (int i = 0; i < arr.length; i++) {
             if (arr[i] == target) {
-                return i;
+                return i; // kembalikan indeks kemunculan paling awal
             }
         }
-        return -1;
+        return -1; // target tidak ditemukan
     }
 
     /**
-     * Menghitung berapa kali nilai target muncul di dalam array (diagnostik duplikasi).
+     * Menghitung total berapa kali nilai target muncul di dalam array (diagnostik duplikasi).
      */
     public static int hitungKemunculan(int[] arr, int target) {
-        int jumlah = 0;
+        int jumlah = 0; // penampung frekuensi kemunculan target
         for (int nilai : arr) {
             if (nilai == target) {
-                jumlah++;
+                jumlah++; // tambah bila nilai sama dengan target
             }
         }
         return jumlah;
     }
 
     /**
-     * Mencari nilai minimum pada array non-kosong.
+     * Mencari nilai terkecil pada array non-kosong.
      */
     public static int cariMin(int[] arr) {
-        int min = arr[0];
+        int min = arr[0]; // nilai awal sementara
         for (int i = 1; i < arr.length; i++) {
             if (arr[i] < min) {
-                min = arr[i];
+                min = arr[i]; // perbarui minimum baru
             }
         }
         return min;
     }
 
     /**
-     * Mencari nilai maksimum pada array non-kosong.
+     * Mencari nilai terbesar pada array non-kosong.
      */
     public static int cariMax(int[] arr) {
-        int max = arr[0];
+        int max = arr[0]; // nilai awal sementara
         for (int i = 1; i < arr.length; i++) {
             if (arr[i] > max) {
-                max = arr[i];
+                max = arr[i]; // perbarui maksimum baru
             }
         }
         return max;
     }
 
     /**
-     * Format array menjadi string ringkas untuk keperluan trace demo berukuran kecil.
+     * Mengubah isi array menjadi teks berbentuk [a, b, c] untuk tampilan trace kecil.
      */
     public static String arrayKeString(int[] arr) {
         StringBuilder sb = new StringBuilder("[");
         for (int i = 0; i < arr.length; i++) {
-            sb.append(arr[i]);
+            sb.append(arr[i]); // tambahkan nilai elemen
             if (i + 1 < arr.length) {
-                sb.append(", ");
+                sb.append(", "); // pisahkan dengan koma kecuali elemen terakhir
             }
         }
         sb.append("]");
@@ -701,21 +762,22 @@ class DatasetHelper {
     }
 
     /**
-     * Menampilkan isi array secara penuh jika pendek, atau sebagian awal & akhir jika panjang.
+     * Menampilkan seluruh isi array jika pendek, atau sebagian elemen awal dan akhir
+     * jika panjang, agar layar konsol tetap rapi saat menangani data besar.
      */
     public static void tampilkanSebagian(String label, int[] arr, int jumlahAwal, int jumlahAkhir) {
         System.out.print(label + " (n=" + arr.length + "): ");
         if (arr.length <= jumlahAwal + jumlahAkhir) {
-            System.out.println(arrayKeString(arr));
+            System.out.println(arrayKeString(arr)); // cukup pendek, tampilkan seluruhnya
             return;
         }
         StringBuilder sb = new StringBuilder("[");
         for (int i = 0; i < jumlahAwal; i++) {
-            sb.append(arr[i]).append(", ");
+            sb.append(arr[i]).append(", "); // tampilkan elemen bagian awal
         }
-        sb.append("... , ");
+        sb.append("... , "); // penanda elemen tengah yang disingkat
         for (int i = arr.length - jumlahAkhir; i < arr.length; i++) {
-            sb.append(arr[i]);
+            sb.append(arr[i]); // tampilkan elemen bagian akhir
             if (i + 1 < arr.length) {
                 sb.append(", ");
             }
@@ -731,86 +793,106 @@ class DatasetHelper {
 
 /**
  * Wadah struktur hasil eksekusi dan statistik pengukuran kinerja.
- * Dipisah ke kelas tersendiri agar tanda tangan method di keempat algoritma konsisten.
+ * Dipisah ke kelas tersendiri supaya format keluaran dari keempat algoritma
+ * (Selection Sort, Shell Sort, Linear Search, dan Interpolation Search) seragam.
  */
 class Metrics {
 
     /**
-     * Hasil satu kali eksekusi algoritma sorting.
+     * Menyimpan hasil satu kali eksekusi algoritma sorting.
      */
     public static class SortResult {
-        public final long comparisons;
-        public final long secondaryOps; // swap (Selection Sort) atau shift (Shell Sort)
-        public final String secondaryLabel;
-        public final long executionTimeNs;
+        public final long comparisons;       // total perbandingan dua elemen array
+        public final long secondaryOps;      // jumlah swap (Selection) atau shift (Shell)
+        public final String secondaryLabel;  // keterangan jenis operasi sekunder ("swap" / "shift")
+        public final long executionTimeNs;   // durasi eksekusi murni dalam satuan nanodetik
 
+        /**
+         * Membuat objek hasil sorting baru setelah proses pengurutan selesai.
+         */
         public SortResult(long comparisons, long secondaryOps, String secondaryLabel, long executionTimeNs) {
-            this.comparisons = comparisons;
-            this.secondaryOps = secondaryOps;
-            this.secondaryLabel = secondaryLabel;
-            this.executionTimeNs = executionTimeNs;
+            this.comparisons = comparisons;       // simpan total perbandingan elemen
+            this.secondaryOps = secondaryOps;     // simpan total swap atau shift
+            this.secondaryLabel = secondaryLabel; // simpan label jenis operasi sekunder
+            this.executionTimeNs = executionTimeNs; // simpan lama waktu eksekusi (ns)
         }
     }
 
     /**
-     * Hasil satu kali eksekusi algoritma searching.
+     * Menyimpan hasil satu kali eksekusi algoritma searching.
      */
     public static class SearchResult {
-        public final int foundIndex; // -1 bila target tidak ditemukan
-        public final long comparisons; // setiap pemeriksaan elemen array terhadap target
-        public final int probes; // khusus Interpolation: jumlah lompatan rumus posisi
-        public final long executionTimeNs;
+        public final int foundIndex;       // indeks elemen jika ditemukan, atau -1 jika tidak ada
+        public final long comparisons;     // jumlah pemeriksaan nilai elemen array terhadap target
+        public final int probes;           // khusus Interpolation Search: jumlah lompatan rumus posisi
+        public final long executionTimeNs; // durasi eksekusi murni dalam satuan nanodetik
 
+        /**
+         * Membuat objek hasil searching baru setelah pencarian berakhir.
+         */
         public SearchResult(int foundIndex, long comparisons, int probes, long executionTimeNs) {
-            this.foundIndex = foundIndex;
-            this.comparisons = comparisons;
-            this.probes = probes;
-            this.executionTimeNs = executionTimeNs;
+            this.foundIndex = foundIndex;         // simpan indeks temu (-1 bila gagal)
+            this.comparisons = comparisons;       // simpan total perbandingan terhadap target
+            this.probes = probes;                 // simpan jumlah probe (0 untuk Linear Search)
+            this.executionTimeNs = executionTimeNs; // simpan lama waktu eksekusi (ns)
         }
     }
 
     /**
-     * Ringkasan statistik dari sekumpulan sampel waktu eksekusi (nanodetik).
+     * Menyimpan ringkasan statistik dari beberapa kali pengulangan waktu eksekusi (ns).
      */
     public static class TimingStats {
-        public final double average;
-        public final double min;
-        public final double max;
-        public final double stdDev;
+        public final double average; // nilai rata-rata dari seluruh run
+        public final double min;     // waktu tercepat dari seluruh run
+        public final double max;     // waktu terlambat dari seluruh run
+        public final double stdDev;  // simpangan baku populasi untuk melihat kestabilan hasil
 
+        /**
+         * Menyimpan keempat metrik statistik ke satu objek tak berubah (immutable).
+         */
         public TimingStats(double average, double min, double max, double stdDev) {
-            this.average = average;
-            this.min = min;
-            this.max = max;
-            this.stdDev = stdDev;
+            this.average = average; // simpan rata-rata waktu
+            this.min = min;         // simpan batas waktu terendah
+            this.max = max;         // simpan batas waktu tertinggi
+            this.stdDev = stdDev;   // simpan simpangan baku
         }
 
+        /**
+         * Menghitung rata-rata, minimum, maksimum, dan simpangan baku populasi
+         * dari larik sampel waktu eksekusi.
+         */
         public static TimingStats dariSampel(double[] samples) {
+            // Tolak array kosong agar tidak terjadi pembagian nol saat menghitung rata-rata.
             if (samples == null || samples.length == 0) {
                 throw new IllegalArgumentException("Sampel waktu tidak boleh kosong.");
             }
-            double sum = 0.0;
-            double min = samples[0];
-            double max = samples[0];
+
+            double sum = 0.0;        // penampung jumlah seluruh sampel
+            double min = samples[0]; // nilai minimum awal diambil dari elemen pertama
+            double max = samples[0]; // nilai maksimum awal diambil dari elemen pertama
+
+            // Telusuri seluruh sampel untuk menjumlahkan sekaligus mencari min dan max.
             for (double v : samples) {
-                sum += v;
-                if (v < min) {
+                sum += v;            // tambahkan nilai sampel saat ini ke total
+                if (v < min) {       // perbarui min jika ditemukan nilai lebih kecil
                     min = v;
                 }
-                if (v > max) {
+                if (v > max) {       // perbarui max jika ditemukan nilai lebih besar
                     max = v;
                 }
             }
-            double avg = sum / samples.length;
 
-            // Simpangan baku populasi untuk melihat seberapa stabil pengukuran antar run.
+            double avg = sum / samples.length; // hitung rata-rata aritmetika
+
+            // Hitung jumlah kuadrat selisih terhadap rata-rata untuk simpangan baku populasi.
             double sumSq = 0.0;
             for (double v : samples) {
-                double diff = v - avg;
-                sumSq += diff * diff;
+                double diff = v - avg; // selisih satu sampel terhadap rata-rata
+                sumSq += diff * diff;  // akumulasi kuadrat selisih
             }
-            double std = Math.sqrt(sumSq / samples.length);
-            return new TimingStats(avg, min, max, std);
+
+            double std = Math.sqrt(sumSq / samples.length); // akar dari variansi populasi
+            return new TimingStats(avg, min, max, std);     // kembalikan hasil ringkasan
         }
     }
 }
@@ -823,106 +905,132 @@ class Metrics {
  * Implementasi manual algoritma Selection Sort pada array satu dimensi int[].
  * Mengacu pada Modul 1 (hal. 10-13) dan slide kuliah W4 (hal. 20-30).
  *
- * Karakteristik utama:
- * - Kompleksitas waktu: O(n^2) untuk best, average, maupun worst case.
+ * Ringkasan karakteristik:
+ * - Kompleksitas waktu: O(n^2) pada best case, average case, maupun worst case.
  * - Jumlah perbandingan elemen selalu eksak: n * (n - 1) / 2.
- * - Kompleksitas ruang tambahan: O(1) (in-place), tidak stabil.
- * - Pertukaran (swap) paling banyak n - 1 kali; pengecekan minIdx != i menghindari swap kosong.
+ * - Kompleksitas ruang tambahan: O(1) karena mengurutkan langsung di dalam array (in-place).
+ * - Tidak stabil (urutan relatif dua tahun yang bernilai sama dapat berubah).
+ * - Pertukaran (swap) paling banyak n - 1 kali; cek minIdx != i menghindari swap sia-sia.
  */
 class SelectionSort {
 
     /**
-     * Mengurutkan array secara ascending dan menghitung perbandingan, swap, serta waktu (ns).
+     * Mengurutkan array secara ascending (kecil ke besar).
+     * Mengembalikan jumlah perbandingan, jumlah swap, dan waktu eksekusi murni (ns).
      */
     public static Metrics.SortResult sortAscending(int[] arr) {
-        int n = arr.length;
-        long comparisons = 0;
-        long swaps = 0;
+        int n = arr.length;    // simpan panjang array agar tidak dipanggil berulang di loop
+        long comparisons = 0;  // penghitung perbandingan dua elemen (tukar maupun tidak)
+        long swaps = 0;        // penghitung pertukaran elemen yang benar-benar terjadi
 
-        long startTime = System.nanoTime();
+        long startTime = System.nanoTime(); // mulai timer tepat sebelum perulangan utama
+
+        // Loop luar: tentukan posisi indeks i yang akan diisi elemen terkecil berikutnya.
         for (int i = 0; i < n - 1; i++) {
-            int minIdx = i;
-            // Cari indeks elemen terkecil di bagian array yang belum terurut [i+1 .. n-1].
+            int minIdx = i; // anggap sementara elemen terkecil berada di posisi i
+
+            // Loop dalam: pindai sisa bagian belum terurut [i+1 .. n-1] untuk mencari minimum.
             for (int j = i + 1; j < n; j++) {
-                comparisons++; // dihitung setiap perbandingan dua elemen, tukar maupun tidak
-                if (arr[j] < arr[minIdx]) {
-                    minIdx = j;
+                comparisons++; // hitung setiap perbandingan elemen agar sesuai definisi panduan
+                if (arr[j] < arr[minIdx]) { // jika elemen di j lebih kecil dari minimum sementara
+                    minIdx = j;             // perbarui indeks minimum ke posisi j
                 }
             }
-            // Tukar hanya jika ditemukan elemen lebih kecil (selaras langkah slide W4 hal. 28).
+
+            // Tukar hanya jika ditemukan nilai lebih kecil di sebelah kanan (slide W4 hal. 28).
             if (minIdx != i) {
-                int temp = arr[i];
-                arr[i] = arr[minIdx];
-                arr[minIdx] = temp;
-                swaps++;
+                int temp = arr[i];      // simpan nilai lama di posisi i ke variabel sementara
+                arr[i] = arr[minIdx];   // pindahkan elemen terkecil ke posisi i
+                arr[minIdx] = temp;     // taruh nilai lama i ke posisi minIdx
+                swaps++;                // tambah penghitung swap karena pertukaran terjadi
             }
         }
-        long endTime = System.nanoTime();
 
+        long endTime = System.nanoTime(); // hentikan timer segera setelah loop selesai
+
+        // Bungkus seluruh metrik hasil ke objek SortResult dengan label operasi sekunder "swap".
         return new Metrics.SortResult(comparisons, swaps, "swap", endTime - startTime);
     }
 
     /**
-     * Mengurutkan array secara descending (dipakai untuk demo maupun menyiapkan data uji terbalik).
+     * Mengurutkan array secara descending (besar ke kecil).
+     * Disediakan untuk kebutuhan demo maupun pembentukan data uji terbalik secara manual.
      */
     public static Metrics.SortResult sortDescending(int[] arr) {
-        int n = arr.length;
-        long comparisons = 0;
-        long swaps = 0;
+        int n = arr.length;   // simpan jumlah elemen array
+        long comparisons = 0; // penghitung total perbandingan elemen
+        long swaps = 0;       // penghitung total pertukaran elemen
 
-        long startTime = System.nanoTime();
+        long startTime = System.nanoTime(); // mulai pencatatan waktu
+
+        // Loop luar: tentukan posisi i yang akan diisi nilai terbesar berikutnya.
         for (int i = 0; i < n - 1; i++) {
-            int maxIdx = i;
+            int maxIdx = i; // anggap sementara elemen terbesar ada di indeks i
+
+            // Loop dalam: cari nilai maksimum pada rentang [i+1 .. n-1].
             for (int j = i + 1; j < n; j++) {
-                comparisons++;
-                if (arr[j] > arr[maxIdx]) {
-                    maxIdx = j;
+                comparisons++; // hitung perbandingan antara arr[j] dan arr[maxIdx]
+                if (arr[j] > arr[maxIdx]) { // jika nilai di j lebih besar
+                    maxIdx = j;             // perbarui indeks maksimum
                 }
             }
+
+            // Tukar hanya bila elemen maksimum tidak berada di indeks i.
             if (maxIdx != i) {
-                int temp = arr[i];
-                arr[i] = arr[maxIdx];
-                arr[maxIdx] = temp;
-                swaps++;
+                int temp = arr[i];    // simpan elemen i ke variabel sementara
+                arr[i] = arr[maxIdx]; // letakkan elemen terbesar di indeks i
+                arr[maxIdx] = temp;   // pindahkan nilai lama i ke maxIdx
+                swaps++;              // catat satu kali swap
             }
         }
-        long endTime = System.nanoTime();
+
+        long endTime = System.nanoTime(); // hentikan pencatatan waktu
 
         return new Metrics.SortResult(comparisons, swaps, "swap", endTime - startTime);
     }
 
     /**
-     * Versi trace per pass untuk demo array kecil agar proses seleksi dan swap terlihat jelas.
-     * Jangan dipakai untuk benchmark karena mengandung pencetakan ke layar.
+     * Versi trace per pass khusus demo array kecil agar setiap langkah seleksi dan swap
+     * terlihat jelas di layar. Tidak dipakai untuk benchmark karena memuat perintah cetak.
      */
     public static Metrics.SortResult sortAscendingWithTrace(int[] arr) {
-        int n = arr.length;
-        long comparisons = 0;
-        long swaps = 0;
+        int n = arr.length;   // panjang sampel array
+        long comparisons = 0; // penghitung perbandingan
+        long swaps = 0;       // penghitung swap
 
+        // Tampilkan kondisi array sebelum pengurutan dimulai.
         System.out.println("Data awal   : " + DatasetHelper.arrayKeString(arr));
+
+        // Jalankan Selection Sort sambil mencetak isi array di setiap akhir pass.
         for (int i = 0; i < n - 1; i++) {
-            int minIdx = i;
+            int minIdx = i; // kandidat indeks minimum awal pada pass ke-(i+1)
+
+            // Cari nilai terkecil di bagian yang belum terurut.
             for (int j = i + 1; j < n; j++) {
-                comparisons++;
+                comparisons++; // catat satu perbandingan
                 if (arr[j] < arr[minIdx]) {
-                    minIdx = j;
+                    minIdx = j; // simpan posisi minimum baru
                 }
             }
-            String aksi;
+
+            String aksi; // keterangan teks aksi pertukaran pada pass ini
             if (minIdx != i) {
-                int sebelumI = arr[i];
-                int sebelumMin = arr[minIdx];
-                int temp = arr[i];
+                int sebelumI = arr[i];       // catat nilai asli di i untuk teks penjelasan
+                int sebelumMin = arr[minIdx]; // catat nilai minimum yang dipindah
+                int temp = arr[i];           // mulai pertukaran tiga langkah
                 arr[i] = arr[minIdx];
                 arr[minIdx] = temp;
-                swaps++;
+                swaps++; // tambah jumlah swap
                 aksi = "tukar idx " + i + " (" + sebelumI + ") <-> idx " + minIdx + " (" + sebelumMin + ")";
             } else {
                 aksi = "tidak ada tukar (min sudah di idx " + i + ")";
             }
+
+            // Cetak keadaan array setelah pass ke-(i+1) selesai.
             System.out.println("Pass " + (i + 1) + "      : " + DatasetHelper.arrayKeString(arr) + " | " + aksi);
         }
+
+        // Tampilkan array akhir beserta total operasi.
         System.out.println("Hasil akhir : " + DatasetHelper.arrayKeString(arr));
         System.out.println("Total perbandingan = " + comparisons + ", total swap = " + swaps);
         return new Metrics.SortResult(comparisons, swaps, "swap", 0L);
@@ -935,46 +1043,54 @@ class SelectionSort {
 
 /**
  * Implementasi manual algoritma Shell Sort pada array satu dimensi int[].
- * Mengacu pada Modul 2 (hal. 9-13) dan slide kuliah W5 (hal. 12-23)
- * dengan urutan jarak (gap sequence) standar Shell: n/2, n/4, ..., 1.
+ * Mengacu pada Modul 2 (hal. 9-13) dan slide kuliah W5 (hal. 12-23),
+ * memakai urutan jarak (gap sequence) standar Shell: n/2, n/4, ..., 1.
  *
- * Catatan penghitung perbandingan:
- * Kondisi while ditulis eksplisit agar perbandingan elemen yang bernilai false
- * (misalnya pada data sudah ascending) tetap dihitung secara akurat.
+ * Catatan penting penghitung perbandingan:
+ * Pengecekan batas indeks (j >= gap) sengaja dipisah dari perbandingan nilai elemen
+ * (arr[j - gap] > temp). Jika digabung dalam syarat while, perbandingan yang gagal
+ * (contoh: pada data yang sudah ascending) tidak akan ikut terhitung.
  */
 class ShellSort {
 
     /**
-     * Mengurutkan array secara ascending dan menghitung perbandingan, pergeseran (shift), serta waktu (ns).
+     * Mengurutkan array secara ascending dan menghitung perbandingan, pergeseran (shift),
+     * serta waktu eksekusi murni (ns).
      */
     public static Metrics.SortResult sortAscending(int[] arr) {
-        int n = arr.length;
-        long comparisons = 0;
-        long shifts = 0;
+        int n = arr.length;   // simpan jumlah elemen array
+        long comparisons = 0; // penghitung perbandingan dua elemen (termasuk yang gagal)
+        long shifts = 0;      // penghitung pergeseran elemen ke kanan sejauh gap
 
-        long startTime = System.nanoTime();
+        long startTime = System.nanoTime(); // mulai timer tepat sebelum tahap gap pertama
+
+        // Tahap luar: mulai dari gap = n/2 lalu dibagi dua terus sampai gap bernilai 1.
         for (int gap = n / 2; gap > 0; gap /= 2) {
+            // Lakukan gapped insertion sort untuk setiap elemen mulai indeks gap hingga akhir.
             for (int i = gap; i < n; i++) {
-                int temp = arr[i];
-                int j = i;
+                int temp = arr[i]; // simpan elemen yang sedang akan disisipkan ke posisi tepat
+                int j = i;         // indeks penelusuran ke kiri dengan lompatan sebesar gap
 
-                // Gapped insertion sort: pisahkan pengecekan batas indeks dan nilai elemen
-                // supaya perbandingan gagal tetap terhitung satu kali.
+                // Bandingkan ke kiri selama masih ada elemen berjarak gap di belakang j.
                 while (j >= gap) {
-                    comparisons++;
+                    comparisons++; // hitung perbandingan arr[j - gap] terhadap temp (benar/salah)
                     if (arr[j - gap] > temp) {
-                        arr[j] = arr[j - gap];
-                        shifts++;
-                        j -= gap;
+                        arr[j] = arr[j - gap]; // geser elemen yang lebih besar ke kanan sejauh gap
+                        shifts++;              // catat satu operasi pergeseran (shift)
+                        j -= gap;              // mundur sejauh gap untuk cek elemen sebelumnya
                     } else {
-                        break;
+                        break; // posisi sisip sudah benar; hentikan penelusuran ke kiri
                     }
                 }
+
+                // Tempatkan nilai temp ke celah akhir yang sudah kosong.
                 arr[j] = temp;
             }
         }
-        long endTime = System.nanoTime();
 
+        long endTime = System.nanoTime(); // hentikan timer segera setelah gap = 1 selesai
+
+        // Kembalikan seluruh metrik dengan label operasi sekunder "shift".
         return new Metrics.SortResult(comparisons, shifts, "shift", endTime - startTime);
     }
 
@@ -982,66 +1098,81 @@ class ShellSort {
      * Mengurutkan array secara descending dengan urutan gap yang sama (n/2, n/4, ..., 1).
      */
     public static Metrics.SortResult sortDescending(int[] arr) {
-        int n = arr.length;
-        long comparisons = 0;
-        long shifts = 0;
+        int n = arr.length;   // simpan panjang array
+        long comparisons = 0; // penghitung perbandingan elemen
+        long shifts = 0;      // penghitung pergeseran elemen
 
-        long startTime = System.nanoTime();
+        long startTime = System.nanoTime(); // mulai pencatatan waktu
+
+        // Kurangi gap setengahnya di tiap putaran hingga menjadi 1.
         for (int gap = n / 2; gap > 0; gap /= 2) {
             for (int i = gap; i < n; i++) {
-                int temp = arr[i];
-                int j = i;
+                int temp = arr[i]; // nilai elemen yang sedang dicari posisi turunnya
+                int j = i;         // posisi geser sementara
 
+                // Geser elemen yang lebih kecil daripada temp ke kanan sejauh gap.
                 while (j >= gap) {
-                    comparisons++;
+                    comparisons++; // catat perbandingan elemen
                     if (arr[j - gap] < temp) {
-                        arr[j] = arr[j - gap];
-                        shifts++;
-                        j -= gap;
+                        arr[j] = arr[j - gap]; // pindahkan nilai lebih kecil ke kanan
+                        shifts++;              // tambah jumlah pergeseran
+                        j -= gap;              // lanjut periksa elemen di kiri sejauh gap
                     } else {
-                        break;
+                        break; // posisi sudah tepat untuk urutan descending
                     }
                 }
-                arr[j] = temp;
+
+                arr[j] = temp; // sisipkan temp pada posisi akhirnya
             }
         }
-        long endTime = System.nanoTime();
+
+        long endTime = System.nanoTime(); // hentikan pencatatan waktu
 
         return new Metrics.SortResult(comparisons, shifts, "shift", endTime - startTime);
     }
 
     /**
-     * Versi trace per tahap gap untuk demo array kecil pada presentasi atau Colab.
+     * Versi trace per tahap gap khusus demo array kecil agar perpindahan elemen
+     * dari gap besar ke gap 1 mudah diamati. Tidak dipakai saat benchmark waktu.
      */
     public static Metrics.SortResult sortAscendingWithTrace(int[] arr) {
-        int n = arr.length;
-        long comparisons = 0;
-        long shifts = 0;
+        int n = arr.length;   // panjang sampel array
+        long comparisons = 0; // total seluruh perbandingan di semua tahap gap
+        long shifts = 0;      // total seluruh shift di semua tahap gap
 
+        // Cetak data sebelum diproses.
         System.out.println("Data awal   : " + DatasetHelper.arrayKeString(arr));
+
+        // Telusuri setiap nilai gap dan tampilkan hasil sementara setelah satu tahap selesai.
         for (int gap = n / 2; gap > 0; gap /= 2) {
-            long cmpGap = 0;
-            long shiftGap = 0;
+            long cmpGap = 0;   // perbandingan khusus tahap gap ini
+            long shiftGap = 0; // shift khusus tahap gap ini
+
             for (int i = gap; i < n; i++) {
-                int temp = arr[i];
-                int j = i;
+                int temp = arr[i]; // elemen yang akan disisipkan
+                int j = i;         // indeks penelusuran ke kiri
+
                 while (j >= gap) {
-                    comparisons++;
-                    cmpGap++;
+                    comparisons++; // tambah total perbandingan
+                    cmpGap++;      // tambah perbandingan tahap gap ini
                     if (arr[j - gap] > temp) {
-                        arr[j] = arr[j - gap];
-                        shifts++;
-                        shiftGap++;
-                        j -= gap;
+                        arr[j] = arr[j - gap]; // geser elemen ke kanan
+                        shifts++;              // tambah total shift
+                        shiftGap++;            // tambah shift tahap gap ini
+                        j -= gap;              // mundur sejauh gap
                     } else {
-                        break;
+                        break; // berhenti karena posisi sudah sesuai
                     }
                 }
-                arr[j] = temp;
+                arr[j] = temp; // taruh temp pada posisinya
             }
+
+            // Cetak isi array serta ringkasan operasi setelah satu tahap gap berakhir.
             System.out.println("Gap = " + gap + "     : " + DatasetHelper.arrayKeString(arr)
                     + " | cmp tahap = " + cmpGap + ", shift tahap = " + shiftGap);
         }
+
+        // Cetak hasil akhir terurut beserta total keseluruhan.
         System.out.println("Hasil akhir : " + DatasetHelper.arrayKeString(arr));
         System.out.println("Total perbandingan = " + comparisons + ", total shift = " + shifts);
         return new Metrics.SortResult(comparisons, shifts, "shift", 0L);
@@ -1056,53 +1187,63 @@ class ShellSort {
  * Implementasi manual algoritma Linear Search pada array satu dimensi int[].
  * Mengacu pada Modul 4 halaman 4-7.
  *
- * Karakteristik utama:
- * - Tidak memerlukan data terurut; tetap memindai dari indeks 0 ke kanan.
- * - Kompleksitas waktu: best O(1), average O(n), worst O(n).
+ * Ringkasan karakteristik:
+ * - Tidak mensyaratkan data terurut; tetap memindai berurutan dari indeks 0 ke kanan.
+ * - Kompleksitas waktu: best case O(1), average case O(n), worst case O(n).
  * - Kompleksitas ruang tambahan: O(1).
- * - Pada data dengan nilai duplikat, selalu berhenti di kemunculan paling awal (indeks terkecil).
+ * - Jika nilai target duplikat, selalu berhenti di kemunculan paling awal (indeks terkecil).
  */
 class LinearSearch {
 
     /**
-     * Mencari nilai target secara berurutan dari indeks 0 sampai n - 1.
+     * Mencari nilai target dari indeks 0 sampai n - 1.
+     * Mengembalikan indeks pertama yang cocok, atau -1 jika target tidak ditemukan.
      */
     public static Metrics.SearchResult search(int[] arr, int target) {
-        long comparisons = 0;
-        int foundIndex = -1;
+        long comparisons = 0; // penghitung pengecekan nilai array terhadap target
+        int foundIndex = -1;  // nilai awal -1 menandakan target belum ditemukan
 
-        long startTime = System.nanoTime();
+        long startTime = System.nanoTime(); // mulai timer tepat sebelum pemindaian
+
+        // Pindai setiap elemen dari indeks pertama hingga indeks terakhir.
         for (int i = 0; i < arr.length; i++) {
-            comparisons++; // setiap pengecekan arr[i] terhadap target dihitung satu perbandingan
+            comparisons++; // hitung setiap perbandingan arr[i] dengan target
             if (arr[i] == target) {
-                foundIndex = i;
-                break;
+                foundIndex = i; // catat indeks pertama yang cocok
+                break;          // hentikan loop segera karena target sudah ditemukan
             }
         }
-        long endTime = System.nanoTime();
 
+        long endTime = System.nanoTime(); // hentikan timer segera setelah loop berakhir
+
+        // Nilai probe = 0 karena Linear Search tidak melakukan lompatan rumus posisi.
         return new Metrics.SearchResult(foundIndex, comparisons, 0, endTime - startTime);
     }
 
     /**
-     * Versi trace langkah demi langkah untuk demo array kecil.
+     * Versi trace langkah demi langkah untuk demo array kecil pada presentasi atau pengujian.
      */
     public static Metrics.SearchResult searchWithTrace(int[] arr, int target) {
-        long comparisons = 0;
-        int foundIndex = -1;
+        long comparisons = 0; // penghitung langkah perbandingan
+        int foundIndex = -1;  // status indeks temu awal
 
+        // Tampilkan isi array dan target yang akan dicari.
         System.out.println("Array  : " + DatasetHelper.arrayKeString(arr));
         System.out.println("Target : " + target);
+
+        // Periksa elemen satu per satu sambil mencetak kecocokan tiap indeks.
         for (int i = 0; i < arr.length; i++) {
-            comparisons++;
-            boolean cocok = (arr[i] == target);
+            comparisons++;                  // catat perbandingan pada indeks i
+            boolean cocok = (arr[i] == target); // cek apakah nilai sama dengan target
             System.out.println("  Cek idx " + i + " -> arr[" + i + "] = " + arr[i]
                     + (cocok ? " == " + target + " (COCOK)" : " != " + target));
             if (cocok) {
-                foundIndex = i;
-                break;
+                foundIndex = i; // simpan posisi ditemukan
+                break;          // berhenti langsung saat cocok
             }
         }
+
+        // Tampilkan kesimpulan pencarian.
         if (foundIndex >= 0) {
             System.out.println("Hasil  : ditemukan di indeks " + foundIndex
                     + " (total perbandingan = " + comparisons + ")");
@@ -1119,99 +1260,116 @@ class LinearSearch {
 
 /**
  * Implementasi manual algoritma Interpolation Search pada array int[] terurut ascending.
- * Mengacu pada Modul 4 halaman 13-16:
+ * Mengacu pada Modul 4 halaman 13-16 dengan rumus perkiraan posisi:
  *   pos = low + ((target - arr[low]) * (high - low)) / (arr[high] - arr[low])
  *
- * Penyesuaian penting untuk keamanan dataset Tahun Terbit (1990-2026):
- * 1. Casting (long) saat perkalian mencegah integer overflow pada rentang nilai besar.
+ * Penyesuaian keamanan khusus dataset Tahun Terbit (1990-2026):
+ * 1. Casting (long) saat perkalian mencegah integer overflow bila dipakai pada angka besar.
  * 2. Guard arr[low] == arr[high] mencegah ArithmeticException (pembagian nol)
- *    karena hanya terdapat 37 tahun unik di dalam 10.000 data.
- * 3. Pengecekan batas target < arr[low] dan target > arr[high] diletakkan di dalam
- *    blok loop agar perbandingan batas tetap terhitung jujur dan tidak dilaporkan 0.
- * 4. Field probes dicatat terpisah sebagai jumlah lompatan rumus interpolasi.
+ *    karena hanya terdapat 37 tahun unik di dalam 10.000 baris data.
+ * 3. Pengecekan batas target < arr[low] dan target > arr[high] diletakkan di dalam loop
+ *    agar pemeriksaan tersebut ikut terhitung sebagai perbandingan (tidak dilaporkan 0).
+ * 4. Field probes mencatat terpisah berapa kali rumus interpolasi dihitung.
  */
 class InterpolationSearch {
 
     /**
      * Mencari nilai target pada array yang sudah terurut ascending.
+     * Mengembalikan indeks yang cocok (bisa salah satu indeks duplikat) atau -1 jika tidak ada.
      */
     public static Metrics.SearchResult search(int[] arr, int target) {
-        long comparisons = 0;
-        int probes = 0;
-        int foundIndex = -1;
+        long comparisons = 0; // total perbandingan nilai elemen array terhadap target
+        int probes = 0;       // total lompatan perhitungan rumus posisi interpolasi
+        int foundIndex = -1;  // -1 menandakan target belum ditemukan
 
-        long startTime = System.nanoTime();
-        int low = 0;
-        int high = arr.length - 1;
+        long startTime = System.nanoTime(); // mulai pencatatan waktu murni
 
+        int low = 0;               // batas bawah ruang pencarian saat ini
+        int high = arr.length - 1; // batas atas ruang pencarian saat ini (bernilai -1 jika kosong)
+
+        // Ulangi selama ruang pencarian [low .. high] masih valid.
         while (low <= high) {
-            // Cek batas bawah dan atas array terhadap target.
+            // 1. Cek apakah target berada di bawah elemen terkecil pada rentang saat ini.
             comparisons++;
             if (target < arr[low]) {
-                break;
-            }
-            comparisons++;
-            if (target > arr[high]) {
-                break;
+                break; // target pasti tidak ada karena array sudah terurut ascending
             }
 
-            // Jika seluruh rentang [low..high] bernilai sama, hindari pembagian nol.
+            // 2. Cek apakah target berada di atas elemen terbesar pada rentang saat ini.
+            comparisons++;
+            if (target > arr[high]) {
+                break; // target pasti tidak ada karena melebihi batas atas
+            }
+
+            // 3. Guard anti pembagian nol bila seluruh nilai pada [low .. high] identik.
             if (arr[low] == arr[high]) {
                 comparisons++;
                 if (arr[low] == target) {
-                    foundIndex = low;
+                    foundIndex = low; // cocok dengan nilai seragam pada rentang ini
                 }
-                break;
+                break; // rentang datar tidak perlu dibagi lagi
             }
 
-            // Rumus interpolasi dengan casting long agar perkalian tidak overflow.
+            // 4. Hitung posisi perkiraan (probe) memakai long agar perkalian tidak overflow.
             int pos = low + (int) (((long) (target - arr[low]) * (high - low))
                     / (arr[high] - arr[low]));
+
+            // Pengaman tambahan bila perhitungan keluar dari rentang [low .. high].
             if (pos < low || pos > high) {
                 break;
             }
 
-            probes++;
-            comparisons++;
+            probes++;      // catat satu kali evaluasi rumus interpolasi
+            comparisons++; // catat satu perbandingan arr[pos] terhadap target
+
+            // 5. Evaluasi elemen pada posisi tebakan pos.
             if (arr[pos] == target) {
-                foundIndex = pos;
-                break;
+                foundIndex = pos; // target ditemukan di indeks pos
+                break;            // hentikan pencarian
             } else if (arr[pos] < target) {
-                low = pos + 1;
+                low = pos + 1; // target lebih besar -> geser batas bawah ke kanan pos
             } else {
-                high = pos - 1;
+                high = pos - 1; // target lebih kecil -> geser batas atas ke kiri pos
             }
         }
-        long endTime = System.nanoTime();
+
+        long endTime = System.nanoTime(); // hentikan pencatatan waktu
 
         return new Metrics.SearchResult(foundIndex, comparisons, probes, endTime - startTime);
     }
 
     /**
-     * Versi trace per probe untuk demo array kecil pada presentasi atau Google Colab.
+     * Versi trace per probe untuk demo array kecil agar perubahan nilai low, high,
+     * dan hasil rumus pos terlihat jelas di layar.
      */
     public static Metrics.SearchResult searchWithTrace(int[] arr, int target) {
-        long comparisons = 0;
-        int probes = 0;
-        int foundIndex = -1;
+        long comparisons = 0; // total perbandingan
+        int probes = 0;       // total lompatan probe
+        int foundIndex = -1;  // hasil indeks temu
 
+        // Tampilkan array terurut dan target yang dicari.
         System.out.println("Array (terurut) : " + DatasetHelper.arrayKeString(arr));
         System.out.println("Target          : " + target);
 
-        int low = 0;
-        int high = arr.length - 1;
+        int low = 0;               // batas bawah awal
+        int high = arr.length - 1; // batas atas awal
+
         while (low <= high) {
+            // Pemeriksaan batas bawah.
             comparisons++;
             if (target < arr[low]) {
                 System.out.println("  Batas: target " + target + " < arr[" + low + "] (" + arr[low] + ") -> berhenti.");
                 break;
             }
+
+            // Pemeriksaan batas atas.
             comparisons++;
             if (target > arr[high]) {
                 System.out.println("  Batas: target " + target + " > arr[" + high + "] (" + arr[high] + ") -> berhenti.");
                 break;
             }
 
+            // Guard anti pembagian nol untuk rentang bernilai sama.
             if (arr[low] == arr[high]) {
                 comparisons++;
                 System.out.println("  Rentang datar [" + low + ".." + high + "] bernilai " + arr[low]
@@ -1222,6 +1380,7 @@ class InterpolationSearch {
                 break;
             }
 
+            // Hitung posisi probe dengan cast long agar aman dari overflow.
             int pos = low + (int) (((long) (target - arr[low]) * (high - low))
                     / (arr[high] - arr[low]));
             if (pos < low || pos > high) {
@@ -1229,11 +1388,12 @@ class InterpolationSearch {
                 break;
             }
 
-            probes++;
-            comparisons++;
+            probes++;      // tambah hitungan probe
+            comparisons++; // tambah hitungan perbandingan elemen di pos
             System.out.println("  Probe #" + probes + ": low=" + low + " (" + arr[low] + "), high=" + high
                     + " (" + arr[high] + ") -> pos=" + pos + " (arr[pos]=" + arr[pos] + ")");
 
+            // Tentukan apakah cocok, terlalu kecil, atau terlalu besar.
             if (arr[pos] == target) {
                 foundIndex = pos;
                 System.out.println("    -> COCOK di indeks " + pos);
@@ -1247,6 +1407,7 @@ class InterpolationSearch {
             }
         }
 
+        // Cetak kesimpulan akhir pencarian.
         if (foundIndex >= 0) {
             System.out.println("Hasil  : ditemukan di indeks " + foundIndex
                     + " (probe = " + probes + ", total perbandingan = " + comparisons + ")");
@@ -1263,29 +1424,29 @@ class InterpolationSearch {
 // ============================================================================
 
 /**
- * Pengelola seluruh skenario eksperimen, warm-up JVM, validasi otomatis,
- * serta ekspor data hasil pengukuran ke format CSV di folder results/.
+ * Pengelola seluruh skenario eksperimen, warm-up JVM, verifikasi otomatis,
+ * serta ekspor data hasil pengukuran ke format CSV pada folder data/ dan results/.
  *
- * Skenario wajib sesuai Panduan Tugas Besar:
- * - Sorting  : 2 algoritma x 4 ukuran (100, 1000, 5000, 10000) x 3 kondisi = 24 skenario
- * - Searching: 2 algoritma x 4 ukuran (100, 1000, 5000, 10000) x 4 posisi  = 32 skenario
- * - Pengulangan: 7 run resmi per skenario (melebihi batas minimal 5 run di Panduan).
+ * Rancangan eksperimen sesuai Panduan Tugas Besar:
+ * - Sorting  : 2 algoritma x 4 ukuran (100, 1000, 5000, 10000) x 3 kondisi = 24 skenario.
+ * - Searching: 2 algoritma x 4 ukuran (100, 1000, 5000, 10000) x 4 posisi  = 32 skenario.
+ * - Pengulangan: 7 run resmi per skenario (melebihi syarat minimal 5 run).
  * - Khusus searching, tiap run menjalankan batch 200 panggilan berulang di dalam timer
- *   agar waktu nanodetik yang sangat kecil tidak terdistorsi oleh resolusi clock OS.
+ *   agar durasi nanodetik yang sangat kecil tidak terganggu resolusi clock sistem operasi.
  */
 class BenchmarkRunner {
 
-    public static final int[] UKURAN_DATA = {100, 1000, 5000, 10000};
-    public static final int PENGULANGAN_SORTING = 7;
-    public static final int PENGULANGAN_SEARCHING = 7;
-    public static final int BATCH_SEARCHING = 200;
-    public static final int TARGET_TIDAK_DITEMUKAN = 2030; // di luar rentang 1990-2026
+    public static final int[] UKURAN_DATA = {100, 1000, 5000, 10000}; // 4 ukuran pengujian wajib
+    public static final int PENGULANGAN_SORTING = 7;                  // jumlah run sorting per skenario
+    public static final int PENGULANGAN_SEARCHING = 7;                // jumlah run searching per skenario
+    public static final int BATCH_SEARCHING = 200;                    // panggilan berulang per run searching
+    public static final int TARGET_TIDAK_DITEMUKAN = 2030;            // sengaja di luar rentang 1990-2026
 
-    // Variabel volatile mencegah optimasi JIT menghapus pemanggilan algoritma (dead-code elimination).
+    // Variabel volatile mencegah optimasi JIT menghapus pemanggilan algoritma yang tidak dicetak.
     private static volatile long blackhole = 0L;
 
     /**
-     * Menjalankan benchmark penuh, verifikasi kebenaran, dan menulis seluruh file CSV.
+     * Membuka writer CSV secara aman; jika sandbox melarang tulis file, alihkan ke no-op writer.
      */
     private static PrintWriter bukaWriterAman(Path path) {
         try {
@@ -1301,13 +1462,13 @@ class BenchmarkRunner {
     }
 
     public static void jalankanSemua(DataGenerator.DatasetInfo info) {
-        Path dirData = Paths.get("data");
-        Path dirResults = Paths.get("results");
-        boolean bisaTulisFile = true;
+        Path dirData = Paths.get("data");       // folder penyimpanan dataset mentah
+        Path dirResults = Paths.get("results"); // folder penyimpanan CSV hasil benchmark
+        boolean bisaTulisFile = true;           // penanda izin tulis direktori pada sandbox online
         try {
             Files.createDirectories(dirData);
             Files.createDirectories(dirResults);
-            // 1. Simpan dataset mentah dan statistik distribusi Tahun Terbit (1990-2026).
+            // 1. Ekspor dataset 10.000 baris dan statistik distribusi 37 tahun unik (1990-2026).
             DataGenerator.simpanKeCsv(info, dirData.resolve("tahun_terbit_10000.csv"));
             eksporDistribusiDanStatistik(info, dirResults);
         } catch (IOException | SecurityException e) {
@@ -1315,11 +1476,11 @@ class BenchmarkRunner {
             System.out.println("[Info] Izin tulis CSV terbatas di sandbox ini; seluruh tabel tetap ditampilkan di layar.");
         }
 
-        // 2. Warm-up JVM terlebih dahulu agar kompilasi JIT tidak mengotori run pertama.
+        // 2. Warm-up JVM agar kompilasi JIT tidak mengotori pengukuran run pertama.
         System.out.println("Menjalankan warm-up JVM sebelum pengukuran resmi...");
         lakukanWarmup(info.data);
 
-        // 3. Jalankan 24 skenario sorting + 32 skenario searching + uji samping Linear random vs sorted.
+        // 3. Jalankan 24 skenario sorting, 32 skenario searching, dan 1 uji tambahan Linear.
         boolean semuaValid = true;
         semuaValid &= jalankanEksperimenSorting(info.data, dirResults);
         semuaValid &= jalankanEksperimenSearching(info.data, dirResults);
@@ -1333,31 +1494,37 @@ class BenchmarkRunner {
     }
 
     /**
-     * Warm-up agar metode inti sudah di-compile oleh JIT sebelum System.nanoTime() dicatat.
+     * Memanaskan loop utama keempat algoritma agar JIT sudah mengompilasi kode sebelum timer dicatat.
      */
     private static void lakukanWarmup(int[] dataUtama) {
-        int[] sampleRandom = DatasetHelper.ambilAwalan(dataUtama, 1000);
-        int[] sampleSorted = DatasetHelper.salinArray(sampleRandom);
-        ShellSort.sortAscending(sampleSorted);
-        int target = sampleSorted[sampleSorted.length / 2];
+        int[] sampleRandom = DatasetHelper.ambilAwalan(dataUtama, 1000); // sampel acak 1.000 elemen
+        int[] sampleSorted = DatasetHelper.salinArray(sampleRandom);     // salinan untuk diurutkan
+        ShellSort.sortAscending(sampleSorted);                           // siapkan array terurut
+        int target = sampleSorted[sampleSorted.length / 2];              // pilih target tengah
 
+        // 4 pemanasan untuk masing-masing algoritma sorting.
         for (int i = 0; i < 4; i++) {
             int[] a = DatasetHelper.salinArray(sampleRandom);
             int[] b = DatasetHelper.salinArray(sampleRandom);
             blackhole += SelectionSort.sortAscending(a).comparisons;
             blackhole += ShellSort.sortAscending(b).comparisons;
         }
+        // 300 pemanasan untuk masing-masing algoritma searching.
         for (int i = 0; i < 300; i++) {
             blackhole += LinearSearch.search(sampleSorted, target).foundIndex;
             blackhole += InterpolationSearch.search(sampleSorted, target).foundIndex;
         }
     }
 
+    /**
+     * Menulis file distribusi frekuensi 37 tahun dan statistik target eksplisit per ukuran.
+     */
     private static void eksporDistribusiDanStatistik(DataGenerator.DatasetInfo info, Path dirResults)
             throws IOException {
         int[] freq = DatasetHelper.hitungFrekuensiRentang(
                 info.data, info.nilaiMinimumBatas, info.nilaiMaksimumBatas);
 
+        // Tulis frekuensi kemunculan tiap tahun (1990-2026) pada 10.000 data.
         try (PrintWriter out = new PrintWriter(
                 Files.newBufferedWriter(dirResults.resolve("distribusi_tahun_10000.csv")))) {
             out.println("tahun_terbit,frekuensi");
@@ -1366,13 +1533,14 @@ class BenchmarkRunner {
             }
         }
 
+        // Tulis min, max, jumlah tahun unik, dan daftar target pencarian eksplisit tiap ukuran.
         try (PrintWriter out = new PrintWriter(
                 Files.newBufferedWriter(dirResults.resolve("dataset_stats.csv")))) {
             out.println("ukuran,min,max,jumlah_unik,target_awal,target_tengah,target_akhir,target_tidak_ada,duplikat_akhir");
             for (int n : UKURAN_DATA) {
                 int[] sub = DatasetHelper.ambilAwalan(info.data, n);
                 int[] sorted = DatasetHelper.salinArray(sub);
-                ShellSort.sortAscending(sorted);
+                ShellSort.sortAscending(sorted); // urutkan manual agar tahu posisi target
                 int min = DatasetHelper.cariMin(sub);
                 int max = DatasetHelper.cariMax(sub);
                 int unik = DatasetHelper.hitungJumlahNilaiUnik(sub);
@@ -1384,6 +1552,9 @@ class BenchmarkRunner {
         }
     }
 
+    /**
+     * Menjalankan 24 skenario sorting (2 algoritma x 4 ukuran x 3 kondisi awal).
+     */
     private static boolean jalankanEksperimenSorting(int[] dataUtama, Path dirResults) {
         String[] daftarAlgoritma = {"Selection Sort", "Shell Sort"};
         String[] daftarKondisi = {"Random", "Ascending", "Descending"};
@@ -1403,9 +1574,9 @@ class BenchmarkRunner {
 
             for (String algo : daftarAlgoritma) {
                 for (int n : UKURAN_DATA) {
+                    // Siapkan ketiga kondisi input secara manual (tanpa Arrays.sort).
                     int[] randomArr = DatasetHelper.ambilAwalan(dataUtama, n);
                     int[] ascArr = DatasetHelper.salinArray(randomArr);
-                    // Susun kondisi Ascending & Descending memakai algoritma manual (bukan Arrays.sort).
                     ShellSort.sortAscending(ascArr);
                     int[] descArr = DatasetHelper.balikArray(ascArr);
 
@@ -1425,19 +1596,20 @@ class BenchmarkRunner {
                         String labelSekunder = "";
                         boolean validKasus = true;
 
+                        // Ulangi 7 kali dan kembalikan array ke kondisi awal sebelum tiap run.
                         for (int r = 1; r <= PENGULANGAN_SORTING; r++) {
-                            // Kembalikan array ke kondisi awal sebelum setiap pengulangan.
-                            int[] kerja = DatasetHelper.salinArray(sumber);
+                            int[] kerja = DatasetHelper.salinArray(sumber); // reset array di luar timer
                             Metrics.SortResult res = "Selection Sort".equals(algo)
                                     ? SelectionSort.sortAscending(kerja)
                                     : ShellSort.sortAscending(kerja);
 
-                            // Validasi kebenaran hasil pengurutan di luar blok timer.
+                            // Periksa urutan akhir dan kelengkapan elemen (di luar timer).
                             boolean terurut = DatasetHelper.isSortedAscending(kerja);
                             boolean isiSama = DatasetHelper.memilikiIsiIdentik(sumber, kerja);
                             if (!terurut || !isiSama) {
                                 validKasus = false;
                             }
+                            // Checksum matematis wajib khusus Selection Sort: selalu n*(n-1)/2.
                             if ("Selection Sort".equals(algo)) {
                                 long eksak = (long) n * (n - 1) / 2;
                                 if (res.comparisons != eksak) {
@@ -1449,13 +1621,15 @@ class BenchmarkRunner {
                             comparisonsTetap = res.comparisons;
                             sekunderTetap = res.secondaryOps;
                             labelSekunder = res.secondaryLabel;
-                            blackhole += kerja[0] + kerja[n - 1];
+                            blackhole += kerja[0] + kerja[n - 1]; // jaga agar hasil tetap dipakai JVM
 
+                            // Simpan log mentah setiap run (memakai Locale.US agar desimal memakai titik).
                             runsOut.printf(Locale.US, "%s,%d,%s,%d,%d,%d,%d,%s%n",
                                     algo, n, kondisi, r, res.executionTimeNs,
                                     res.comparisons, res.secondaryOps, res.secondaryLabel);
                         }
 
+                        // Hitung statistik rata-rata, min, max, dan simpangan baku dari 7 run.
                         Metrics.TimingStats stats = Metrics.TimingStats.dariSampel(waktuSampel);
                         semuaValid &= validKasus;
 
@@ -1473,6 +1647,10 @@ class BenchmarkRunner {
         return semuaValid;
     }
 
+    /**
+     * Menjalankan 32 skenario searching (2 algoritma x 4 ukuran x 4 posisi target)
+     * menggunakan array terurut ascending dan target yang identik.
+     */
     private static boolean jalankanEksperimenSearching(int[] dataUtama, Path dirResults) {
         String[] daftarAlgoritma = {"Linear Search", "Interpolation Search"};
         String[] posisiLabels = {"Awal", "Tengah", "Akhir", "Tidak ditemukan"};
@@ -1493,14 +1671,14 @@ class BenchmarkRunner {
             for (int n : UKURAN_DATA) {
                 int[] raw = DatasetHelper.ambilAwalan(dataUtama, n);
                 int[] sorted = DatasetHelper.salinArray(raw);
-                ShellSort.sortAscending(sorted);
+                ShellSort.sortAscending(sorted); // prasyarat wajib Interpolation Search
 
-                // Target eksplisit identik untuk kedua algoritma pada tiap ukuran data.
+                // Target eksplisit identik untuk kedua algoritma pada ukuran n ini.
                 int[] targets = {
-                    sorted[0],                 // Awal
-                    sorted[n / 2],             // Tengah
-                    sorted[n - 1],             // Akhir
-                    TARGET_TIDAK_DITEMUKAN     // Tidak ditemukan (2030 > 2026)
+                    sorted[0],              // posisi Awal
+                    sorted[n / 2],          // posisi Tengah
+                    sorted[n - 1],          // posisi Akhir
+                    TARGET_TIDAK_DITEMUKAN  // di luar rentang 1990-2026
                 };
 
                 for (String algo : daftarAlgoritma) {
@@ -1521,7 +1699,7 @@ class BenchmarkRunner {
                             long cmp = 0;
                             int prb = 0;
 
-                            // Ukur waktu untuk BATCH_SEARCHING panggilan berulang agar lebih presisi.
+                            // Ukur 200 panggilan berulang agar durasi jauh di atas resolusi clock OS.
                             long startBatch = System.nanoTime();
                             if ("Linear Search".equals(algo)) {
                                 for (int b = 0; b < BATCH_SEARCHING; b++) {
@@ -1529,7 +1707,7 @@ class BenchmarkRunner {
                                     idx = res.foundIndex;
                                     cmp = res.comparisons;
                                     prb = res.probes;
-                                    blackhole += idx;
+                                    blackhole += idx; // cegah penghapusan loop oleh JIT
                                 }
                             } else {
                                 for (int b = 0; b < BATCH_SEARCHING; b++) {
@@ -1541,9 +1719,9 @@ class BenchmarkRunner {
                                 }
                             }
                             long totalBatchNs = System.nanoTime() - startBatch;
-                            double perCallNs = (double) totalBatchNs / BATCH_SEARCHING;
+                            double perCallNs = (double) totalBatchNs / BATCH_SEARCHING; // rata-rata per panggilan
 
-                            // Validasi status ditemukan / tidak ditemukan dan nilai pada indeks hasil.
+                            // Validasi status ditemukan/tidak ditemukan dan kecocokan nilai pada indeks hasil.
                             boolean seharusnyaAda = (indeksPertama >= 0);
                             if (seharusnyaAda) {
                                 if (idx < 0 || idx >= n || sorted[idx] != target) {
@@ -1581,8 +1759,8 @@ class BenchmarkRunner {
     }
 
     /**
-     * Uji tambahan (terpisah dari 32 skenario wajib): memperlihatkan bahwa Linear Search
-     * tetap bekerja langsung pada data acak tanpa sorting terlebih dahulu.
+     * Uji pelengkap (terpisah dari 32 skenario wajib) untuk membandingkan Linear Search
+     * pada data acak dibanding data terurut.
      */
     private static void jalankanUjiTambahanLinear(int[] dataUtama, Path dirResults) {
         try (PrintWriter out = bukaWriterAman(dirResults.resolve("linear_random_vs_sorted.csv"))) {
@@ -1608,15 +1786,15 @@ class BenchmarkRunner {
     }
 
     /**
-     * Pemeriksaan otomatis untuk memastikan keempat algoritma tahan uji edge case
-     * (array kosong, 1 elemen, semua nilai sama, target di bawah min / di atas max).
+     * Pengujian otomatis 10 kasus untuk memastikan kebenaran keempat algoritma,
+     * checksum n*(n-1)/2, duplikasi, dan edge case (array kosong, 1 elemen, semua sama).
      */
     public static boolean jalankanVerifikasiOtomatis(DataGenerator.DatasetInfo info) {
         System.out.println("\n=== VERIFIKASI OTOMATIS KEBENARAN ALGORITMA ===");
-        int lulus = 0;
-        int total = 0;
+        int lulus = 0; // jumlah pengujian yang berhasil
+        int total = 0; // jumlah pengujian yang dijalankan
 
-        // 1. Cek Selection Sort comparison count selalu n*(n-1)/2 dan hasil sama dengan Shell Sort.
+        // 1. Cek Selection Sort selalu n*(n-1)/2 dan output identik dengan Shell Sort.
         for (int n : UKURAN_DATA) {
             int[] raw = DatasetHelper.ambilAwalan(info.data, n);
             int[] a = DatasetHelper.salinArray(raw);
@@ -1642,12 +1820,12 @@ class BenchmarkRunner {
             if (okShl) lulus++;
         }
 
-        // 2. Cek edge cases Interpolation Search & Linear Search.
+        // 2. Cek edge case searching: array kosong, 1 elemen, semua sama, dan di luar rentang.
         int[][] edgeArrays = {
-            {},                              // array kosong
-            {2015},                          // 1 elemen
-            {2010, 2010, 2010, 2010, 2010},  // seluruh nilai identik (uji anti bagi-nol)
-            {1990, 1995, 2000, 2010, 2026}   // unik terdistribusi
+            {},                             // array kosong
+            {2015},                         // hanya 1 elemen
+            {2010, 2010, 2010, 2010, 2010}, // semua sama (menguji guard anti bagi-nol)
+            {1990, 1995, 2000, 2010, 2026}  // terdistribusi unik
         };
         int[] edgeTargets = {2015, 2010, 1985, 2005, 2030};
         boolean edgeOk = true;
@@ -1670,7 +1848,7 @@ class BenchmarkRunner {
         System.out.println("  [" + (edgeOk ? "OK" : "FAIL") + "] Edge case Searching (kosong, 1 elemen, semua sama, out-of-range)");
         if (edgeOk) lulus++;
 
-        // 3. Cek efek duplikasi pada n = 10000 untuk tahun 2026.
+        // 3. Cek efek duplikasi pada n = 10.000 untuk tahun 2026.
         int[] sortedFull = DatasetHelper.salinArray(info.data);
         ShellSort.sortAscending(sortedFull);
         int targetAkhir = sortedFull[sortedFull.length - 1];
@@ -1691,7 +1869,7 @@ class BenchmarkRunner {
     }
 
     /**
-     * Memastikan variabel volatile pernah dipakai (menghindari warning IDE).
+     * Mengembalikan nilai blackhole (menghindari warning variabel tidak pernah dibaca).
      */
     public static long getBlackhole() {
         return blackhole;

@@ -7,45 +7,45 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * Pengelola seluruh skenario eksperimen, warm-up JVM, validasi otomatis,
- * serta ekspor data hasil pengukuran ke format CSV di folder results/.
+ * Pengelola seluruh skenario eksperimen, warm-up JVM, verifikasi otomatis,
+ * serta ekspor data hasil pengukuran ke format CSV pada folder data/ dan results/.
  *
- * Skenario wajib sesuai Panduan Tugas Besar:
- * - Sorting  : 2 algoritma x 4 ukuran (100, 1000, 5000, 10000) x 3 kondisi = 24 skenario
- * - Searching: 2 algoritma x 4 ukuran (100, 1000, 5000, 10000) x 4 posisi  = 32 skenario
- * - Pengulangan: 7 run resmi per skenario (melebihi batas minimal 5 run di Panduan).
+ * Rancangan eksperimen sesuai Panduan Tugas Besar:
+ * - Sorting  : 2 algoritma x 4 ukuran (100, 1000, 5000, 10000) x 3 kondisi = 24 skenario.
+ * - Searching: 2 algoritma x 4 ukuran (100, 1000, 5000, 10000) x 4 posisi  = 32 skenario.
+ * - Pengulangan: 7 run resmi per skenario (melebihi syarat minimal 5 run).
  * - Khusus searching, tiap run menjalankan batch 200 panggilan berulang di dalam timer
- *   agar waktu nanodetik yang sangat kecil tidak terdistorsi oleh resolusi clock OS.
+ *   agar durasi nanodetik yang sangat kecil tidak terganggu resolusi clock sistem operasi.
  */
 public class BenchmarkRunner {
 
-    public static final int[] UKURAN_DATA = {100, 1000, 5000, 10000};
-    public static final int PENGULANGAN_SORTING = 7;
-    public static final int PENGULANGAN_SEARCHING = 7;
-    public static final int BATCH_SEARCHING = 200;
-    public static final int TARGET_TIDAK_DITEMUKAN = 2030; // di luar rentang 1990-2026
+    public static final int[] UKURAN_DATA = {100, 1000, 5000, 10000}; // 4 ukuran pengujian wajib
+    public static final int PENGULANGAN_SORTING = 7;                  // jumlah run sorting per skenario
+    public static final int PENGULANGAN_SEARCHING = 7;                // jumlah run searching per skenario
+    public static final int BATCH_SEARCHING = 200;                    // panggilan berulang per run searching
+    public static final int TARGET_TIDAK_DITEMUKAN = 2030;            // sengaja di luar rentang 1990-2026
 
-    // Variabel volatile mencegah optimasi JIT menghapus pemanggilan algoritma (dead-code elimination).
+    // Variabel volatile mencegah optimasi JIT menghapus pemanggilan algoritma yang tidak dicetak.
     private static volatile long blackhole = 0L;
 
     /**
-     * Menjalankan benchmark penuh, verifikasi kebenaran, dan menulis seluruh file CSV.
+     * Menjalankan seluruh tahapan benchmark dan menulis semua file CSV hasil eksperimen.
      */
     public static void jalankanSemua(DataGenerator.DatasetInfo info) throws IOException {
-        Path dirData = Paths.get("data");
-        Path dirResults = Paths.get("results");
-        Files.createDirectories(dirData);
-        Files.createDirectories(dirResults);
+        Path dirData = Paths.get("data");       // folder penyimpanan dataset mentah
+        Path dirResults = Paths.get("results"); // folder penyimpanan CSV hasil benchmark
+        Files.createDirectories(dirData);       // pastikan folder data/ ada
+        Files.createDirectories(dirResults);    // pastikan folder results/ ada
 
-        // 1. Simpan dataset mentah dan statistik distribusi Tahun Terbit (1990-2026).
+        // 1. Ekspor dataset 10.000 baris dan statistik distribusi 37 tahun unik (1990-2026).
         DataGenerator.simpanKeCsv(info, dirData.resolve("tahun_terbit_10000.csv"));
         eksporDistribusiDanStatistik(info, dirResults);
 
-        // 2. Warm-up JVM terlebih dahulu agar kompilasi JIT tidak mengotori run pertama.
+        // 2. Warm-up JVM agar kompilasi JIT tidak mengotori pengukuran run pertama.
         System.out.println("Menjalankan warm-up JVM sebelum pengukuran resmi...");
         lakukanWarmup(info.data);
 
-        // 3. Jalankan 24 skenario sorting + 32 skenario searching + uji samping Linear random vs sorted.
+        // 3. Jalankan 24 skenario sorting, 32 skenario searching, dan 1 uji tambahan Linear.
         boolean semuaValid = true;
         semuaValid &= jalankanEksperimenSorting(info.data, dirResults);
         semuaValid &= jalankanEksperimenSearching(info.data, dirResults);
@@ -57,31 +57,37 @@ public class BenchmarkRunner {
     }
 
     /**
-     * Warm-up agar metode inti sudah di-compile oleh JIT sebelum System.nanoTime() dicatat.
+     * Memanaskan loop utama keempat algoritma agar JIT sudah mengompilasi kode sebelum timer dicatat.
      */
     private static void lakukanWarmup(int[] dataUtama) {
-        int[] sampleRandom = DatasetHelper.ambilAwalan(dataUtama, 1000);
-        int[] sampleSorted = DatasetHelper.salinArray(sampleRandom);
-        ShellSort.sortAscending(sampleSorted);
-        int target = sampleSorted[sampleSorted.length / 2];
+        int[] sampleRandom = DatasetHelper.ambilAwalan(dataUtama, 1000); // sampel acak 1.000 elemen
+        int[] sampleSorted = DatasetHelper.salinArray(sampleRandom);     // salinan untuk diurutkan
+        ShellSort.sortAscending(sampleSorted);                           // siapkan array terurut
+        int target = sampleSorted[sampleSorted.length / 2];              // pilih target tengah
 
+        // 4 pemanasan untuk masing-masing algoritma sorting.
         for (int i = 0; i < 4; i++) {
             int[] a = DatasetHelper.salinArray(sampleRandom);
             int[] b = DatasetHelper.salinArray(sampleRandom);
             blackhole += SelectionSort.sortAscending(a).comparisons;
             blackhole += ShellSort.sortAscending(b).comparisons;
         }
+        // 300 pemanasan untuk masing-masing algoritma searching.
         for (int i = 0; i < 300; i++) {
             blackhole += LinearSearch.search(sampleSorted, target).foundIndex;
             blackhole += InterpolationSearch.search(sampleSorted, target).foundIndex;
         }
     }
 
+    /**
+     * Menulis file distribusi frekuensi 37 tahun dan statistik target eksplisit per ukuran.
+     */
     private static void eksporDistribusiDanStatistik(DataGenerator.DatasetInfo info, Path dirResults)
             throws IOException {
         int[] freq = DatasetHelper.hitungFrekuensiRentang(
                 info.data, info.nilaiMinimumBatas, info.nilaiMaksimumBatas);
 
+        // Tulis frekuensi kemunculan tiap tahun (1990-2026) pada 10.000 data.
         try (PrintWriter out = new PrintWriter(
                 Files.newBufferedWriter(dirResults.resolve("distribusi_tahun_10000.csv")))) {
             out.println("tahun_terbit,frekuensi");
@@ -90,13 +96,14 @@ public class BenchmarkRunner {
             }
         }
 
+        // Tulis min, max, jumlah tahun unik, dan daftar target pencarian eksplisit tiap ukuran.
         try (PrintWriter out = new PrintWriter(
                 Files.newBufferedWriter(dirResults.resolve("dataset_stats.csv")))) {
             out.println("ukuran,min,max,jumlah_unik,target_awal,target_tengah,target_akhir,target_tidak_ada,duplikat_akhir");
             for (int n : UKURAN_DATA) {
                 int[] sub = DatasetHelper.ambilAwalan(info.data, n);
                 int[] sorted = DatasetHelper.salinArray(sub);
-                ShellSort.sortAscending(sorted);
+                ShellSort.sortAscending(sorted); // urutkan manual agar tahu posisi target
                 int min = DatasetHelper.cariMin(sub);
                 int max = DatasetHelper.cariMax(sub);
                 int unik = DatasetHelper.hitungJumlahNilaiUnik(sub);
@@ -108,6 +115,9 @@ public class BenchmarkRunner {
         }
     }
 
+    /**
+     * Menjalankan 24 skenario sorting (2 algoritma x 4 ukuran x 3 kondisi awal).
+     */
     private static boolean jalankanEksperimenSorting(int[] dataUtama, Path dirResults) throws IOException {
         String[] daftarAlgoritma = {"Selection Sort", "Shell Sort"};
         String[] daftarKondisi = {"Random", "Ascending", "Descending"};
@@ -129,9 +139,9 @@ public class BenchmarkRunner {
 
             for (String algo : daftarAlgoritma) {
                 for (int n : UKURAN_DATA) {
+                    // Siapkan ketiga kondisi input secara manual (tanpa Arrays.sort).
                     int[] randomArr = DatasetHelper.ambilAwalan(dataUtama, n);
                     int[] ascArr = DatasetHelper.salinArray(randomArr);
-                    // Susun kondisi Ascending & Descending memakai algoritma manual (bukan Arrays.sort).
                     ShellSort.sortAscending(ascArr);
                     int[] descArr = DatasetHelper.balikArray(ascArr);
 
@@ -151,19 +161,20 @@ public class BenchmarkRunner {
                         String labelSekunder = "";
                         boolean validKasus = true;
 
+                        // Ulangi 7 kali dan kembalikan array ke kondisi awal sebelum tiap run.
                         for (int r = 1; r <= PENGULANGAN_SORTING; r++) {
-                            // Kembalikan array ke kondisi awal sebelum setiap pengulangan.
-                            int[] kerja = DatasetHelper.salinArray(sumber);
+                            int[] kerja = DatasetHelper.salinArray(sumber); // reset array di luar timer
                             Metrics.SortResult res = "Selection Sort".equals(algo)
                                     ? SelectionSort.sortAscending(kerja)
                                     : ShellSort.sortAscending(kerja);
 
-                            // Validasi kebenaran hasil pengurutan di luar blok timer.
+                            // Periksa urutan akhir dan kelengkapan elemen (di luar timer).
                             boolean terurut = DatasetHelper.isSortedAscending(kerja);
                             boolean isiSama = DatasetHelper.memilikiIsiIdentik(sumber, kerja);
                             if (!terurut || !isiSama) {
                                 validKasus = false;
                             }
+                            // Checksum matematis wajib khusus Selection Sort: selalu n*(n-1)/2.
                             if ("Selection Sort".equals(algo)) {
                                 long eksak = (long) n * (n - 1) / 2;
                                 if (res.comparisons != eksak) {
@@ -175,13 +186,15 @@ public class BenchmarkRunner {
                             comparisonsTetap = res.comparisons;
                             sekunderTetap = res.secondaryOps;
                             labelSekunder = res.secondaryLabel;
-                            blackhole += kerja[0] + kerja[n - 1];
+                            blackhole += kerja[0] + kerja[n - 1]; // jaga agar hasil tetap dipakai JVM
 
+                            // Simpan log mentah setiap run (memakai Locale.US agar desimal memakai titik).
                             runsOut.printf(Locale.US, "%s,%d,%s,%d,%d,%d,%d,%s%n",
                                     algo, n, kondisi, r, res.executionTimeNs,
                                     res.comparisons, res.secondaryOps, res.secondaryLabel);
                         }
 
+                        // Hitung statistik rata-rata, min, max, dan simpangan baku dari 7 run.
                         Metrics.TimingStats stats = Metrics.TimingStats.dariSampel(waktuSampel);
                         semuaValid &= validKasus;
 
@@ -199,6 +212,10 @@ public class BenchmarkRunner {
         return semuaValid;
     }
 
+    /**
+     * Menjalankan 32 skenario searching (2 algoritma x 4 ukuran x 4 posisi target)
+     * menggunakan array terurut ascending dan target yang identik.
+     */
     private static boolean jalankanEksperimenSearching(int[] dataUtama, Path dirResults) throws IOException {
         String[] daftarAlgoritma = {"Linear Search", "Interpolation Search"};
         String[] posisiLabels = {"Awal", "Tengah", "Akhir", "Tidak ditemukan"};
@@ -221,14 +238,14 @@ public class BenchmarkRunner {
             for (int n : UKURAN_DATA) {
                 int[] raw = DatasetHelper.ambilAwalan(dataUtama, n);
                 int[] sorted = DatasetHelper.salinArray(raw);
-                ShellSort.sortAscending(sorted);
+                ShellSort.sortAscending(sorted); // prasyarat wajib Interpolation Search
 
-                // Target eksplisit identik untuk kedua algoritma pada tiap ukuran data.
+                // Target eksplisit identik untuk kedua algoritma pada ukuran n ini.
                 int[] targets = {
-                    sorted[0],                 // Awal
-                    sorted[n / 2],             // Tengah
-                    sorted[n - 1],             // Akhir
-                    TARGET_TIDAK_DITEMUKAN     // Tidak ditemukan (2030 > 2026)
+                    sorted[0],              // posisi Awal
+                    sorted[n / 2],          // posisi Tengah
+                    sorted[n - 1],          // posisi Akhir
+                    TARGET_TIDAK_DITEMUKAN  // di luar rentang 1990-2026
                 };
 
                 for (String algo : daftarAlgoritma) {
@@ -249,7 +266,7 @@ public class BenchmarkRunner {
                             long cmp = 0;
                             int prb = 0;
 
-                            // Ukur waktu untuk BATCH_SEARCHING panggilan berulang agar lebih presisi.
+                            // Ukur 200 panggilan berulang agar durasi jauh di atas resolusi clock OS.
                             long startBatch = System.nanoTime();
                             if ("Linear Search".equals(algo)) {
                                 for (int b = 0; b < BATCH_SEARCHING; b++) {
@@ -257,7 +274,7 @@ public class BenchmarkRunner {
                                     idx = res.foundIndex;
                                     cmp = res.comparisons;
                                     prb = res.probes;
-                                    blackhole += idx;
+                                    blackhole += idx; // cegah penghapusan loop oleh JIT
                                 }
                             } else {
                                 for (int b = 0; b < BATCH_SEARCHING; b++) {
@@ -269,9 +286,9 @@ public class BenchmarkRunner {
                                 }
                             }
                             long totalBatchNs = System.nanoTime() - startBatch;
-                            double perCallNs = (double) totalBatchNs / BATCH_SEARCHING;
+                            double perCallNs = (double) totalBatchNs / BATCH_SEARCHING; // rata-rata per panggilan
 
-                            // Validasi status ditemukan / tidak ditemukan dan nilai pada indeks hasil.
+                            // Validasi status ditemukan/tidak ditemukan dan kecocokan nilai pada indeks hasil.
                             boolean seharusnyaAda = (indeksPertama >= 0);
                             if (seharusnyaAda) {
                                 if (idx < 0 || idx >= n || sorted[idx] != target) {
@@ -309,8 +326,8 @@ public class BenchmarkRunner {
     }
 
     /**
-     * Uji tambahan (terpisah dari 32 skenario wajib): memperlihatkan bahwa Linear Search
-     * tetap bekerja langsung pada data acak tanpa sorting terlebih dahulu.
+     * Uji pelengkap (terpisah dari 32 skenario wajib) untuk membandingkan Linear Search
+     * pada data acak dibanding data terurut.
      */
     private static void jalankanUjiTambahanLinear(int[] dataUtama, Path dirResults) throws IOException {
         try (PrintWriter out = new PrintWriter(
@@ -337,15 +354,15 @@ public class BenchmarkRunner {
     }
 
     /**
-     * Pemeriksaan otomatis untuk memastikan keempat algoritma tahan uji edge case
-     * (array kosong, 1 elemen, semua nilai sama, target di bawah min / di atas max).
+     * Pengujian otomatis 10 kasus untuk memastikan kebenaran keempat algoritma,
+     * checksum n*(n-1)/2, duplikasi, dan edge case (array kosong, 1 elemen, semua sama).
      */
     public static boolean jalankanVerifikasiOtomatis(DataGenerator.DatasetInfo info) {
         System.out.println("\n=== VERIFIKASI OTOMATIS KEBENARAN ALGORITMA ===");
-        int lulus = 0;
-        int total = 0;
+        int lulus = 0; // jumlah pengujian yang berhasil
+        int total = 0; // jumlah pengujian yang dijalankan
 
-        // 1. Cek Selection Sort comparison count selalu n*(n-1)/2 dan hasil sama dengan Shell Sort.
+        // 1. Cek Selection Sort selalu n*(n-1)/2 dan output identik dengan Shell Sort.
         for (int n : UKURAN_DATA) {
             int[] raw = DatasetHelper.ambilAwalan(info.data, n);
             int[] a = DatasetHelper.salinArray(raw);
@@ -371,12 +388,12 @@ public class BenchmarkRunner {
             if (okShl) lulus++;
         }
 
-        // 2. Cek edge cases Interpolation Search & Linear Search.
+        // 2. Cek edge case searching: array kosong, 1 elemen, semua sama, dan di luar rentang.
         int[][] edgeArrays = {
-            {},                              // array kosong
-            {2015},                          // 1 elemen
-            {2010, 2010, 2010, 2010, 2010},  // seluruh nilai identik (uji anti bagi-nol)
-            {1990, 1995, 2000, 2010, 2026}   // unik terdistribusi
+            {},                             // array kosong
+            {2015},                         // hanya 1 elemen
+            {2010, 2010, 2010, 2010, 2010}, // semua sama (menguji guard anti bagi-nol)
+            {1990, 1995, 2000, 2010, 2026}  // terdistribusi unik
         };
         int[] edgeTargets = {2015, 2010, 1985, 2005, 2030};
         boolean edgeOk = true;
@@ -399,7 +416,7 @@ public class BenchmarkRunner {
         System.out.println("  [" + (edgeOk ? "OK" : "FAIL") + "] Edge case Searching (kosong, 1 elemen, semua sama, out-of-range)");
         if (edgeOk) lulus++;
 
-        // 3. Cek efek duplikasi pada n = 10000 untuk tahun 2026.
+        // 3. Cek efek duplikasi pada n = 10.000 untuk tahun 2026.
         int[] sortedFull = DatasetHelper.salinArray(info.data);
         ShellSort.sortAscending(sortedFull);
         int targetAkhir = sortedFull[sortedFull.length - 1];
@@ -420,7 +437,7 @@ public class BenchmarkRunner {
     }
 
     /**
-     * Memastikan variabel volatile pernah dipakai (menghindari warning IDE).
+     * Mengembalikan nilai blackhole (menghindari warning variabel tidak pernah dibaca).
      */
     public static long getBlackhole() {
         return blackhole;

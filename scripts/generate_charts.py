@@ -1,17 +1,7 @@
 """
-Pembuat 6 grafik perbandingan hasil benchmark Kelompok 20 (Perpustakaan - Tahun Terbit).
-Seluruh angka dibaca langsung dari CSV keluaran program Java di folder results/
-menggunakan modul bawaan csv dan matplotlib (tanpa ketergantungan pandas).
-
-Grafik wajib (Panduan Tugas Besar hal. 6):
-  1. charts/01_sorting_waktu_random.png
-  2. charts/02_sorting_perbandingan_random.png
-  3. charts/03_searching_waktu.png
-  4. charts/04_searching_perbandingan.png
-
-Grafik pendukung (analisis kondisi Ascending/Descending & distribusi data):
-  5. charts/05_sorting_kondisi_asc_desc.png
-  6. charts/06_distribusi_tahun_terbit.png
+Pembuat 6 grafik perbandingan hasil benchmark Kelompok 20 (Perpustakaan - Tahun Terbit)
+dengan gaya hitam-putih / grayscale akademik agar seragam dengan laporan cetak.
+Seluruh angka dibaca langsung dari CSV keluaran program Java di folder results/.
 """
 
 import csv
@@ -24,12 +14,13 @@ ROOT = Path(__file__).resolve().parent.parent
 RESULTS_DIR = ROOT / "results"
 CHARTS_DIR = ROOT / "charts"
 
-# Palet warna akademik yang kalem dan kontras untuk cetak maupun layar.
-WARNA_UTAMA = "#1F4E79"   # biru tua (Selection Sort / Linear Search)
-WARNA_KEDUA = "#C55A11"   # oranye kecokelatan (Shell Sort / Interpolation Search)
-WARNA_HIJAU = "#2E6F40"   # hijau tua (aksen rata-rata / rasio)
-WARNA_ABU = "#5B6570"     # abu netral (garis bantu / nilai terendah)
-WARNA_GRID = "#DCE3EA"
+# Palet hitam-putih kontras tinggi (tanpa warna biru) untuk laporan formal.
+WARNA_UTAMA = "#000000"   # hitam pekat (Selection Sort / Linear Search)
+WARNA_KEDUA = "#666666"   # abu-abu sedang (Shell Sort / Interpolation Search)
+WARNA_BATANG_2 = "#C8C8C8"  # abu-abu muda dengan tepi hitam untuk bar pembanding
+WARNA_HIJAU = "#333333"   # abu-abu gelap untuk garis rata-rata / rasio
+WARNA_ABU = "#555555"     # abu-abu teks catatan
+WARNA_GRID = "#D9D9D9"    # abu-abu tipis garis grid
 
 UKURAN_URUT = [100, 1000, 5000, 10000]
 UKURAN_LABEL = ["100", "1.000", "5.000", "10.000"]
@@ -42,26 +33,30 @@ def baca_csv(path: Path) -> list[dict[str, str]]:
 
 
 def atur_gaya_global() -> None:
-    """Mengatur gaya matplotlib yang bersih, seragam, dan mudah dibaca di laporan."""
+    """Mengatur gaya matplotlib hitam-putih bersih dan mudah dibaca."""
     plt.rcParams.update({
         "figure.facecolor": "white",
         "axes.facecolor": "white",
-        "axes.edgecolor": "#B8C4D0",
+        "axes.edgecolor": "#000000",
         "axes.linewidth": 0.9,
-        "axes.titlesize": 11.5,
+        "axes.titlesize": 11,
         "axes.titleweight": "bold",
         "axes.labelsize": 10,
         "axes.grid": True,
         "grid.color": WARNA_GRID,
-        "grid.linewidth": 0.7,
+        "grid.linewidth": 0.65,
         "grid.linestyle": "--",
         "xtick.labelsize": 9,
         "ytick.labelsize": 9,
         "legend.fontsize": 9,
         "legend.frameon": True,
         "legend.facecolor": "white",
-        "legend.edgecolor": "#D0D7DE",
-        "font.family": "DejaVu Sans",
+        "legend.edgecolor": "#000000",
+        "text.color": "#000000",
+        "axes.labelcolor": "#000000",
+        "xtick.color": "#000000",
+        "ytick.color": "#000000",
+        "font.family": "DejaVu Serif",
         "savefig.dpi": 300,
     })
 
@@ -105,21 +100,18 @@ def buat_grafik_sorting_waktu(rows: list[dict[str, str]]) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6))
     fig.suptitle(
         "Perbandingan Waktu Eksekusi Sorting — Kondisi Random (Rata-rata 7 Run)",
-        fontsize=13,
-        fontweight="bold",
-        y=0.98,
+        fontsize=12.5, fontweight="bold", y=0.98,
     )
 
-    # Panel kiri: skala linear (menunjukkan selisih absolut di n=10.000).
     ax = axes[0]
-    ax.plot(x, sel_ms, marker="o", linewidth=2.2, color=WARNA_UTAMA, label="Selection Sort")
-    ax.plot(x, shl_ms, marker="s", linewidth=2.2, color=WARNA_KEDUA, label="Shell Sort")
+    ax.plot(x, sel_ms, marker="o", linestyle="-", linewidth=2.0, color=WARNA_UTAMA, label="Selection Sort")
+    ax.plot(x, shl_ms, marker="s", linestyle="--", linewidth=2.0, color=WARNA_KEDUA, label="Shell Sort")
     for xi, yv in zip(x, sel_ms):
         ax.annotate(format_ribuan(yv, 2), (xi, yv), xytext=(-6 if xi == 2 else 0, 10),
                     textcoords="offset points", ha="center", fontsize=8, color=WARNA_UTAMA)
     for xi, yv in zip(x, shl_ms):
         ax.annotate(format_ribuan(yv, 3 if yv < 0.1 else 2), (xi, yv), xytext=(0, -13),
-                    textcoords="offset points", ha="center", fontsize=8, color=WARNA_KEDUA)
+                    textcoords="offset points", ha="center", fontsize=8, color=WARNA_ABU)
     ax.set_title("Skala Linear (ms)")
     ax.set_xlabel("Ukuran Data (n)")
     ax.set_ylabel("Rata-rata Waktu (milidetik)")
@@ -127,17 +119,16 @@ def buat_grafik_sorting_waktu(rows: list[dict[str, str]]) -> None:
     ax.set_ylim(-5.5, max(sel_ms) * 1.18)
     ax.legend(loc="upper left")
 
-    # Panel kanan: skala logaritmik (menunjukkan tren pertumbuhan Shell Sort dengan jelas).
     ax = axes[1]
-    ax.plot(x, sel_us, marker="o", linewidth=2.2, color=WARNA_UTAMA, label="Selection Sort")
-    ax.plot(x, shl_us, marker="s", linewidth=2.2, color=WARNA_KEDUA, label="Shell Sort")
+    ax.plot(x, sel_us, marker="o", linestyle="-", linewidth=2.0, color=WARNA_UTAMA, label="Selection Sort")
+    ax.plot(x, shl_us, marker="s", linestyle="--", linewidth=2.0, color=WARNA_KEDUA, label="Shell Sort")
     ax.set_yscale("log")
     for xi, yv in zip(x, sel_us):
-        ax.annotate(f"{format_ribuan(yv, 0)} µs", (xi, yv), xytext=(0, 7),
+        ax.annotate(f"{format_ribuan(yv, 0)} µs", (xi, yv), xytext=(0, 8),
                     textcoords="offset points", ha="center", fontsize=7.8, color=WARNA_UTAMA)
     for xi, yv in zip(x, shl_us):
         ax.annotate(f"{format_ribuan(yv, 1)} µs", (xi, yv), xytext=(0, -14),
-                    textcoords="offset points", ha="center", fontsize=7.8, color=WARNA_KEDUA)
+                    textcoords="offset points", ha="center", fontsize=7.8, color=WARNA_ABU)
     ax.set_title("Skala Logaritmik (µs)")
     ax.set_xlabel("Ukuran Data (n)")
     ax.set_ylabel("Rata-rata Waktu (µs, skala log)")
@@ -145,12 +136,7 @@ def buat_grafik_sorting_waktu(rows: list[dict[str, str]]) -> None:
     ax.set_ylim(0.4, max(sel_us) * 3.5)
     ax.legend(loc="upper left")
 
-    fig.text(
-        0.5, 0.01,
-        "Dataset: Tahun Terbit Perpustakaan (1990–2026), Random(42). Catatan: 1 ms = 1.000 µs = 1.000.000 ns.",
-        ha="center", fontsize=8.3, color=WARNA_ABU,
-    )
-    plt.tight_layout(rect=[0, 0.04, 1, 0.93])
+    plt.tight_layout(rect=[0, 0.01, 1, 0.93])
     fig.savefig(CHARTS_DIR / "01_sorting_waktu_random.png")
     plt.close(fig)
 
@@ -164,29 +150,24 @@ def buat_grafik_sorting_perbandingan(rows: list[dict[str, str]]) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6))
     fig.suptitle(
         "Perbandingan Jumlah Perbandingan Elemen Sorting — Kondisi Random",
-        fontsize=13,
-        fontweight="bold",
-        y=0.98,
+        fontsize=12.5, fontweight="bold", y=0.98,
     )
 
-    # Panel kiri: diagram batang berkelompok skala log agar nilai kecil tetap terbaca.
     ax = axes[0]
     lebar = 0.36
     b1 = ax.bar([i - lebar / 2 for i in x], sel_cmp, width=lebar,
-                color=WARNA_UTAMA, label="Selection Sort")
+                color="#262626", edgecolor="#000000", linewidth=0.8, label="Selection Sort")
     b2 = ax.bar([i + lebar / 2 for i in x], shl_cmp, width=lebar,
-                color=WARNA_KEDUA, label="Shell Sort")
+                color=WARNA_BATANG_2, edgecolor="#000000", linewidth=0.8, hatch="///", label="Shell Sort")
     ax.set_yscale("log")
     for bar in b1:
         val = bar.get_height()
         ax.annotate(format_ribuan(val), (bar.get_x() + bar.get_width() / 2, val),
-                    xytext=(0, 4), textcoords="offset points",
-                    ha="center", fontsize=7.3, color=WARNA_UTAMA)
+                    xytext=(0, 4), textcoords="offset points", ha="center", fontsize=7.3, color="#000000")
     for bar in b2:
         val = bar.get_height()
         ax.annotate(format_ribuan(val), (bar.get_x() + bar.get_width() / 2, val),
-                    xytext=(0, 4), textcoords="offset points",
-                    ha="center", fontsize=7.3, color=WARNA_KEDUA)
+                    xytext=(0, 4), textcoords="offset points", ha="center", fontsize=7.3, color="#333333")
     ax.set_title("Jumlah Perbandingan (Skala Log)")
     ax.set_xlabel("Ukuran Data (n)")
     ax.set_ylabel("Jumlah Perbandingan (skala log)")
@@ -194,14 +175,12 @@ def buat_grafik_sorting_perbandingan(rows: list[dict[str, str]]) -> None:
     ax.set_ylim(200, max(sel_cmp) * 4.0)
     ax.legend(loc="upper left")
 
-    # Panel kanan: rasio penghematan (Selection / Shell).
     ax = axes[1]
     rasio = [s / h for s, h in zip(sel_cmp, shl_cmp)]
-    bars = ax.bar(x, rasio, width=0.52, color="#3B7A57")
+    bars = ax.bar(x, rasio, width=0.52, color="#666666", edgecolor="#000000", linewidth=0.8)
     for bar, r in zip(bars, rasio):
         ax.annotate(f"{format_ribuan(r, 1)}×", (bar.get_x() + bar.get_width() / 2, r),
-                    xytext=(0, 5), textcoords="offset points",
-                    ha="center", fontsize=9, fontweight="bold", color="#234F37")
+                    xytext=(0, 5), textcoords="offset points", ha="center", fontsize=9, fontweight="bold")
     ax.set_title("Rasio Perbandingan (Selection ÷ Shell)")
     ax.set_xlabel("Ukuran Data (n)")
     ax.set_ylabel("Kelipatan Penghematan Shell Sort")
@@ -209,38 +188,31 @@ def buat_grafik_sorting_perbandingan(rows: list[dict[str, str]]) -> None:
     ax.set_ylim(0, max(rasio) * 1.2)
     ax.yaxis.set_major_formatter(ticker.FormatStrFormatter("%d×"))
 
-    rasio_10k = format_ribuan(rasio[-1], 1)
-    fig.text(
-        0.5, 0.01,
-        f"Selection Sort selalu n(n-1)/2 perbandingan. Pada n = 10.000, Shell Sort menekan perbandingan {rasio_10k}× lebih rendah.",
-        ha="center", fontsize=8.3, color=WARNA_ABU,
-    )
-    plt.tight_layout(rect=[0, 0.04, 1, 0.93])
+    plt.tight_layout(rect=[0, 0.01, 1, 0.93])
     fig.savefig(CHARTS_DIR / "02_sorting_perbandingan_random.png")
     plt.close(fig)
 
 
 def buat_grafik_searching_grid(rows: list[dict[str, str]], kolom: str, judul: str, label_y: str,
                                nama_file: str, desimal: int = 0) -> None:
-    """Helper untuk membuat grid 2x2 grafik Searching (Awal, Tengah, Akhir, Tidak ditemukan)."""
+    """Helper untuk membuat grid 2x2 grafik Searching hitam-putih."""
     posisi_urutan = ["Awal", "Tengah", "Akhir", "Tidak ditemukan"]
     x = list(range(len(UKURAN_LABEL)))
 
     fig, axes = plt.subplots(2, 2, figsize=(11.4, 7.6), sharex=True)
-    fig.suptitle(judul, fontsize=13, fontweight="bold", y=0.98)
+    fig.suptitle(judul, fontsize=12.5, fontweight="bold", y=0.98)
 
     for ax, posisi in zip(axes.flat, posisi_urutan):
         y_lin = seri_searching(rows, "Linear Search", posisi, kolom)
         y_itp = seri_searching(rows, "Interpolation Search", posisi, kolom)
 
-        ax.plot(x, y_lin, marker="o", linewidth=2.1, color=WARNA_UTAMA, label="Linear Search")
-        ax.plot(x, y_itp, marker="s", linewidth=2.1, color=WARNA_KEDUA, label="Interpolation Search")
+        ax.plot(x, y_lin, marker="o", linestyle="-", linewidth=2.0, color=WARNA_UTAMA, label="Linear Search")
+        ax.plot(x, y_itp, marker="s", linestyle="--", linewidth=2.0, color=WARNA_KEDUA, label="Interpolation Search")
 
         batas_atas = max(max(y_lin), max(y_itp), 1.0)
         ax.set_ylim(-batas_atas * 0.18, batas_atas * 1.25)
 
         for xi, yl, yi in zip(x, y_lin, y_itp):
-            # Geser label vertikal bila nilai berdekatan agar tidak saling bertumpuk.
             dx_l, dx_i = 0, 0
             if abs(yl - yi) < batas_atas * 0.16:
                 dy_l = 9 if yl >= yi else -12
@@ -250,9 +222,9 @@ def buat_grafik_searching_grid(rows: list[dict[str, str]], kolom: str, judul: st
             else:
                 dy_l, dy_i = 8, 8
             ax.annotate(format_ribuan(yl, desimal), (xi, yl), xytext=(dx_l, dy_l),
-                        textcoords="offset points", ha="center", fontsize=7.6, color=WARNA_UTAMA)
+                        textcoords="offset points", ha="center", fontsize=7.6, color="#000000")
             ax.annotate(format_ribuan(yi, desimal), (xi, yi), xytext=(dx_i, dy_i),
-                        textcoords="offset points", ha="center", fontsize=7.6, color=WARNA_KEDUA)
+                        textcoords="offset points", ha="center", fontsize=7.6, color="#444444")
 
         ax.set_title(f"Target: {posisi}")
         ax.set_xticks(x, UKURAN_LABEL)
@@ -264,37 +236,27 @@ def buat_grafik_searching_grid(rows: list[dict[str, str]], kolom: str, judul: st
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 0.935))
 
-    catatan = (
-        "Data terurut ascending identik untuk kedua algoritma. "
-        "Target tidak ditemukan = 2030 (di luar rentang 1990–2026)."
-    )
-    if kolom == "rata_rata_waktu_ns":
-        catatan += " Rata-rata dari 7 run × batch 200 panggilan."
-    fig.text(0.5, 0.012, catatan, ha="center", fontsize=8.2, color=WARNA_ABU)
-
-    plt.tight_layout(rect=[0, 0.035, 1, 0.90])
+    plt.tight_layout(rect=[0, 0.01, 1, 0.90])
     fig.savefig(CHARTS_DIR / nama_file)
     plt.close(fig)
 
 
 def buat_grafik_sorting_asc_desc(rows: list[dict[str, str]]) -> None:
-    """Grafik 5 (Pendukung): Pengaruh kondisi awal Random, Ascending, Descending."""
+    """Grafik 5: Pengaruh kondisi awal Random, Ascending, Descending (grayscale)."""
     x = list(range(len(UKURAN_LABEL)))
     gaya = [
-        ("Selection Sort", "Random", WARNA_UTAMA, "-", "o", "Selection — Random"),
-        ("Selection Sort", "Ascending", WARNA_UTAMA, "--", "^", "Selection — Ascending"),
-        ("Selection Sort", "Descending", WARNA_UTAMA, ":", "v", "Selection — Descending"),
-        ("Shell Sort", "Random", WARNA_KEDUA, "-", "s", "Shell — Random"),
-        ("Shell Sort", "Ascending", WARNA_KEDUA, "--", "D", "Shell — Ascending"),
-        ("Shell Sort", "Descending", WARNA_KEDUA, ":", "P", "Shell — Descending"),
+        ("Selection Sort", "Random", "#000000", "-", "o", "Selection — Random"),
+        ("Selection Sort", "Ascending", "#000000", "--", "^", "Selection — Ascending"),
+        ("Selection Sort", "Descending", "#000000", ":", "v", "Selection — Descending"),
+        ("Shell Sort", "Random", "#777777", "-", "s", "Shell — Random"),
+        ("Shell Sort", "Ascending", "#777777", "--", "D", "Shell — Ascending"),
+        ("Shell Sort", "Descending", "#777777", ":", "P", "Shell — Descending"),
     ]
 
     fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.9))
     fig.suptitle(
         "Pengaruh Kondisi Awal Data (Random, Ascending, Descending) pada Sorting",
-        fontsize=13,
-        fontweight="bold",
-        y=0.98,
+        fontsize=12.5, fontweight="bold", y=0.98,
     )
 
     ax = axes[0]
@@ -322,21 +284,13 @@ def buat_grafik_sorting_asc_desc(rows: list[dict[str, str]]) -> None:
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 0.925), fontsize=8.4)
 
-    shl_desc_us = seri_sorting(rows, "Shell Sort", "Descending", "rata_rata_waktu_ns")[-1] / 1_000.0
-    shl_rand_us = seri_sorting(rows, "Shell Sort", "Random", "rata_rata_waktu_ns")[-1] / 1_000.0
-    fig.text(
-        0.5, 0.01,
-        f"Ketiga garis Selection Sort berhimpit di kanan karena perbandingan selalu n(n-1)/2. "
-        f"Pada n=10.000, Shell Sort Descending ({format_ribuan(shl_desc_us, 1)} µs) lebih cepat daripada Random ({format_ribuan(shl_rand_us, 1)} µs).",
-        ha="center", fontsize=8.1, color=WARNA_ABU,
-    )
-    plt.tight_layout(rect=[0, 0.04, 1, 0.85])
+    plt.tight_layout(rect=[0, 0.01, 1, 0.85])
     fig.savefig(CHARTS_DIR / "05_sorting_kondisi_asc_desc.png")
     plt.close(fig)
 
 
 def buat_grafik_distribusi_tahun(rows_dist: list[dict[str, str]]) -> None:
-    """Grafik 6 (Pendukung): Distribusi frekuensi 37 tahun terbit pada 10.000 data."""
+    """Grafik 6: Distribusi frekuensi 37 tahun terbit pada 10.000 data (hitam-putih)."""
     tahun = [int(r["tahun_terbit"]) for r in rows_dist]
     frek = [int(r["frekuensi"]) for r in rows_dist]
     rata = sum(frek) / len(frek)
@@ -344,28 +298,28 @@ def buat_grafik_distribusi_tahun(rows_dist: list[dict[str, str]]) -> None:
     idx_max = frek.index(max(frek))
 
     warna_bar = [
-        WARNA_KEDUA if i == idx_max else (WARNA_ABU if i == idx_min else WARNA_UTAMA)
+        "#000000" if i == idx_max else ("#D9D9D9" if i == idx_min else "#808080")
         for i in range(len(tahun))
     ]
 
     fig, ax = plt.subplots(figsize=(11.6, 4.4))
-    ax.bar(tahun, frek, color=warna_bar, width=0.78, edgecolor="none")
-    ax.axhline(rata, color=WARNA_HIJAU, linestyle="--", linewidth=1.6,
+    ax.bar(tahun, frek, color=warna_bar, width=0.78, edgecolor="#000000", linewidth=0.55)
+    ax.axhline(rata, color="#000000", linestyle="--", linewidth=1.5,
                label=f"Rata-rata ({format_ribuan(rata, 1)} buku/tahun)")
 
     ax.annotate(
         f"Tertinggi\n{tahun[idx_max]}: {frek[idx_max]}",
         xy=(tahun[idx_max], frek[idx_max]),
         xytext=(tahun[idx_max] - 2.6, frek[idx_max] + 22),
-        arrowprops=dict(arrowstyle="->", color=WARNA_KEDUA, lw=1.2),
-        ha="center", fontsize=8.2, fontweight="bold", color=WARNA_KEDUA,
+        arrowprops=dict(arrowstyle="->", color="#000000", lw=1.1),
+        ha="center", fontsize=8.2, fontweight="bold", color="#000000",
     )
     ax.annotate(
         f"Terendah\n{tahun[idx_min]}: {frek[idx_min]}",
         xy=(tahun[idx_min], frek[idx_min]),
-        xytext=(tahun[idx_min], frek[idx_min] + 72),
-        arrowprops=dict(arrowstyle="->", color=WARNA_ABU, lw=1.2),
-        ha="center", fontsize=8.2, fontweight="bold", color=WARNA_ABU,
+        xytext=(tahun[idx_min], frek[idx_min] + 74),
+        arrowprops=dict(arrowstyle="->", color="#000000", lw=1.1),
+        ha="center", fontsize=8.2, fontweight="bold", color="#000000",
     )
 
     ax.set_title("Distribusi Frekuensi Data Tahun Terbit Buku (n = 10.000, Random(42))", pad=12)
@@ -376,13 +330,7 @@ def buat_grafik_distribusi_tahun(rows_dist: list[dict[str, str]]) -> None:
     ax.set_ylim(0, max(frek) * 1.32)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, 0.99))
 
-    fig.text(
-        0.5, 0.01,
-        "Rentang 1990–2026 hanya memiliki 37 nilai unik → duplikasi tinggi (tahun 2026 muncul 279×), "
-        "namun sebarannya mendekati seragam sehingga cocok untuk Interpolation Search.",
-        ha="center", fontsize=8.2, color=WARNA_ABU,
-    )
-    plt.tight_layout(rect=[0, 0.04, 1, 1])
+    plt.tight_layout(rect=[0, 0.01, 1, 1])
     fig.savefig(CHARTS_DIR / "06_distribusi_tahun_terbit.png")
     plt.close(fig)
 
@@ -416,9 +364,7 @@ def main() -> None:
     buat_grafik_sorting_asc_desc(rows_sort)
     buat_grafik_distribusi_tahun(rows_dist)
 
-    print("Berhasil membuat 6 grafik di folder:", CHARTS_DIR)
-    for f in sorted(CHARTS_DIR.glob("*.png")):
-        print(f"  - {f.name} ({f.stat().st_size:,} byte)")
+    print("Berhasil membuat 6 grafik hitam-putih di folder:", CHARTS_DIR)
 
 
 if __name__ == "__main__":
