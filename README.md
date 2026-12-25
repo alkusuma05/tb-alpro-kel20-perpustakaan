@@ -41,7 +41,7 @@ tb-alpro-kel20-perpustakaan/
 ├── online_runner/
 │   └── Main.java                        # Versi gabungan 1 file siap tempel ke OnlineGDB
 ├── scripts/
-│   ├── generate_charts.py               # Generator 6 grafik hitam-putih 300 DPI dari CSV
+│   ├── generate_charts.py               # Generator 6 grafik 300 DPI dari CSV
 │   ├── run.ps1                          # Skrip compile & run untuk Windows PowerShell
 │   └── run.sh                           # Skrip compile & run untuk Linux/macOS
 ├── data/
@@ -54,13 +54,11 @@ tb-alpro-kel20-perpustakaan/
 │   ├── searching_runs.csv               # Log mentah 7 run (batch 200) searching
 │   ├── searching_summary.csv            # Ringkasan 32 skenario searching
 │   └── linear_random_vs_sorted.csv      # Uji tambahan Linear pada data acak vs terurut
-├── charts/                              # 6 grafik hitam-putih 300 DPI
+├── charts/                              # 6 grafik perbandingan 300 DPI
 ├── docs/
 │   ├── Laporan_TB_Alpro_Kelompok20.docx # Laporan formal A4 (Times New Roman, 4-4-3-3)
 │   ├── Laporan_TB_Alpro_Kelompok20.pdf  # Versi PDF siap kumpul
-│   ├── SKRIP_VIDEO_DAN_QA.md            # Naskah video demo (04:40) & 10 Q&A
-│   ├── assets/                          # Diagram arsitektur & alur benchmark hitam-putih
-│   └── slides_video/                    # Slide pembuka & penutup video (16:9)
+│   └── assets/                          # Diagram arsitektur & alur benchmark (300 DPI)
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -85,7 +83,7 @@ java -cp out Main --verify      # Cek 10/10 validasi otomatis & edge case
 java -cp out Main --benchmark   # Jalankan seluruh 24 + 32 skenario & tulis CSV
 ```
 
-Untuk membuat ulang seluruh grafik hitam-putih dari folder `results/`:
+Untuk membuat ulang seluruh grafik dari folder `results/`:
 
 ```bash
 python scripts/generate_charts.py
@@ -153,9 +151,8 @@ Grafik pendukung lain di folder `charts/`:
 
 - **Laporan PDF:** [`docs/Laporan_TB_Alpro_Kelompok20.pdf`](docs/Laporan_TB_Alpro_Kelompok20.pdf)
 - **Laporan DOCX (editable):** [`docs/Laporan_TB_Alpro_Kelompok20.docx`](docs/Laporan_TB_Alpro_Kelompok20.docx)
-- **Naskah Video Demo (≤ 5 menit) & Q&A:** [`docs/SKRIP_VIDEO_DAN_QA.md`](docs/SKRIP_VIDEO_DAN_QA.md)
 - **Link OnlineGDB:** `[ISI LINK ONLINEGDB SHARE]`
-- **Link Video Demonstrasi:** `[ISI LINK YOUTUBE / GOOGLE DRIVE]`
+- **Link Video Demonstrasi (≤ 5 menit):** `[ISI LINK YOUTUBE / GOOGLE DRIVE]`
 
 ---
 
