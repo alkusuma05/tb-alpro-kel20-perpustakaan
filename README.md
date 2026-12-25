@@ -15,6 +15,7 @@
   <img alt="Unique" src="https://img.shields.io/badge/Tahun%20Unik-37%20Nilai-C87A54?style=flat-square" />
   <img alt="Speedup" src="https://img.shields.io/badge/Shell%20Speedup-52.4%C3%97-0F766E?style=flat-square" />
   <img alt="Verification" src="https://img.shields.io/badge/Verifikasi-10%2F10%20Lulus-0C2333?style=flat-square" />
+  <a href="https://onlinegdb.com/0QxIC4G3Aq"><img alt="OnlineGDB" src="https://img.shields.io/badge/OnlineGDB-Live%20Demo-EA580C?style=flat-square" /></a>
   <a href="https://github.com/alkusuma05/tb-alpro-kel20-perpustakaan/actions"><img alt="CI" src="https://github.com/alkusuma05/tb-alpro-kel20-perpustakaan/actions/workflows/ci.yml/badge.svg?style=flat-square" /></a>
   <img alt="License" src="https://img.shields.io/badge/License-MIT-0C2333?style=flat-square" />
 </p>
@@ -376,8 +377,8 @@ tb-alpro-kel20-perpustakaan/
 ## 10. Cara Menjalankan & Reproduksi Eksperimen
 
 ### Opsi A — OnlineGDB (1 Klik Langsung Run di Browser)
-1. Buka [onlinegdb.com/online_java_compiler](https://www.onlinegdb.com/online_java_compiler) (atau klik tautan *Share* di Bagian 11).
-2. Hapus kode bawaan, salin seluruh isi [`online_runner/Main.java`](online_runner/Main.java), lalu klik **Run**.
+1. Buka tautan **[onlinegdb.com/0QxIC4G3Aq](https://onlinegdb.com/0QxIC4G3Aq)** — kode lengkap sudah terpasang dan siap langsung diklik **Run**.
+2. *(Alternatif)* Jika ingin menjalankan salinan baru dari awal, buka [onlinegdb.com/online_java_compiler](https://www.onlinegdb.com/online_java_compiler), hapus kode bawaan, lalu salin seluruh isi [`online_runner/Main.java`](online_runner/Main.java).
 3. Ketik menu `0–5` di konsol bawah *(jika dijalankan pada sandbox tanpa STDIN, program otomatis menjalankan ringkasan, verifikasi `10/10`, dan seluruh tabel benchmark)*.
 
 ### Opsi B — Terminal Lokal (Java JDK 17+)
@@ -420,7 +421,7 @@ python scripts/generate_charts.py
 - **Repositori GitHub:** [github.com/alkusuma05/tb-alpro-kel20-perpustakaan](https://github.com/alkusuma05/tb-alpro-kel20-perpustakaan)
 - **Laporan Resmi PDF (30 hal., A4 4-4-3-3):** [`docs/Laporan_TB_Alpro_Kelompok20.pdf`](docs/Laporan_TB_Alpro_Kelompok20.pdf)
 - **Laporan DOCX (editable):** [`docs/Laporan_TB_Alpro_Kelompok20.docx`](docs/Laporan_TB_Alpro_Kelompok20.docx)
-- **Link OnlineGDB (langsung Run):** `[ISI LINK ONLINEGDB SHARE]`
+- **Link OnlineGDB (langsung Run):** [https://onlinegdb.com/0QxIC4G3Aq](https://onlinegdb.com/0QxIC4G3Aq)
 - **Link Video Demonstrasi (≤ 5 menit):** `[ISI LINK YOUTUBE / GOOGLE DRIVE]`
 
 | Anggota | NIM | Tanggung Jawab Utama |
