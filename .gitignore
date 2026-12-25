@@ -1,0 +1,30 @@
+# Kompilasi Java
+out/
+bin/
+*.class
+*.jar
+*.log
+
+# File sementara IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+nbproject/
+
+# Python & Jupyter / Colab
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Arsip unduhan sementara
+*.zip
+
+# File sistem operasi
+.DS_Store
+Thumbs.db
+desktop.ini

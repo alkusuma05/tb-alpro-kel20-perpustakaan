@@ -1,0 +1,33 @@
+algoritma,ukuran,posisi_target,target,indeks_ditemukan,indeks_pertama_asli,jumlah_duplikat,rata_rata_waktu_ns,min_waktu_ns,max_waktu_ns,std_waktu_ns,perbandingan,jumlah_probe,valid
+Linear Search,100,Awal,1990,0,0,3,216.21,171.00,283.00,44.44,1,0,YA
+Linear Search,100,Tengah,2010,46,46,6,574.57,471.50,788.50,109.18,47,0,YA
+Linear Search,100,Akhir,2026,96,96,4,1273.93,913.50,3067.50,733.41,97,0,YA
+Linear Search,100,Tidak ditemukan,2030,-1,-1,0,759.00,405.50,2484.00,708.88,100,0,YA
+Interpolation Search,100,Awal,1990,0,0,3,200.50,183.00,263.00,26.84,3,1,YA
+Interpolation Search,100,Tengah,2010,49,46,6,208.36,201.00,219.50,7.69,6,2,YA
+Interpolation Search,100,Akhir,2026,99,96,4,186.14,181.00,193.50,3.63,3,1,YA
+Interpolation Search,100,Tidak ditemukan,2030,-1,-1,0,174.50,170.50,183.00,4.18,2,0,YA
+Linear Search,1000,Awal,1990,0,0,28,111.29,106.50,123.00,5.34,1,0,YA
+Linear Search,1000,Tengah,2010,495,495,40,2398.43,1573.50,3422.50,634.51,496,0,YA
+Linear Search,1000,Akhir,2026,973,973,27,1796.57,488.00,5346.00,2029.89,974,0,YA
+Linear Search,1000,Tidak ditemukan,2030,-1,-1,0,483.57,362.00,637.50,109.37,1000,0,YA
+Interpolation Search,1000,Awal,1990,0,0,28,228.71,174.50,535.00,125.07,3,1,YA
+Interpolation Search,1000,Tengah,2010,527,495,40,200.00,190.50,211.50,7.68,6,2,YA
+Interpolation Search,1000,Akhir,2026,999,973,27,164.00,131.50,175.00,13.76,3,1,YA
+Interpolation Search,1000,Tidak ditemukan,2030,-1,-1,0,164.36,159.00,171.50,3.74,2,0,YA
+Linear Search,5000,Awal,1990,0,0,134,122.14,119.50,126.00,2.05,1,0,YA
+Linear Search,5000,Tengah,2008,2365,2365,146,1135.93,1059.50,1232.00,58.69,2366,0,YA
+Linear Search,5000,Akhir,2026,4869,4869,131,2229.07,2139.00,2336.50,55.63,4870,0,YA
+Linear Search,5000,Tidak ditemukan,2030,-1,-1,0,2285.21,2182.50,2383.50,60.74,5000,0,YA
+Interpolation Search,5000,Awal,1990,0,0,134,162.86,157.00,177.00,6.42,3,1,YA
+Interpolation Search,5000,Tengah,2008,2499,2365,146,172.50,147.50,228.00,25.67,3,1,YA
+Interpolation Search,5000,Akhir,2026,4999,4869,131,158.86,153.00,166.50,4.70,3,1,YA
+Interpolation Search,5000,Tidak ditemukan,2030,-1,-1,0,158.64,152.50,167.50,5.92,2,0,YA
+Linear Search,10000,Awal,1990,0,0,272,156.36,152.50,163.50,3.86,1,0,YA
+Linear Search,10000,Tengah,2008,4782,4782,271,2054.14,1249.00,2922.00,462.34,4783,0,YA
+Linear Search,10000,Akhir,2026,9721,9721,279,2640.36,2347.00,3785.00,484.47,9722,0,YA
+Linear Search,10000,Tidak ditemukan,2030,-1,-1,0,3492.57,2505.50,4616.00,937.57,10000,0,YA
+Interpolation Search,10000,Awal,1990,0,0,272,106.57,104.00,112.00,3.01,3,1,YA
+Interpolation Search,10000,Tengah,2008,4999,4782,271,105.93,104.00,111.50,2.72,3,1,YA
+Interpolation Search,10000,Akhir,2026,9999,9721,279,203.71,114.50,500.00,122.16,3,1,YA
+Interpolation Search,10000,Tidak ditemukan,2030,-1,-1,0,159.36,152.00,170.00,5.48,2,0,YA

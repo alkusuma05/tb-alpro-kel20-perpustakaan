@@ -1,0 +1,33 @@
+ukuran,kondisi_data,posisi_target,target,indeks_ditemukan,perbandingan
+100,Random,Awal,1990,9,10
+100,Sorted,Awal,1990,0,1
+100,Random,Tengah,2010,8,9
+100,Sorted,Tengah,2010,46,47
+100,Random,Akhir,2026,21,22
+100,Sorted,Akhir,2026,96,97
+100,Random,Tidak ditemukan,2030,-1,100
+100,Sorted,Tidak ditemukan,2030,-1,100
+1000,Random,Awal,1990,9,10
+1000,Sorted,Awal,1990,0,1
+1000,Random,Tengah,2010,8,9
+1000,Sorted,Tengah,2010,495,496
+1000,Random,Akhir,2026,21,22
+1000,Sorted,Akhir,2026,973,974
+1000,Random,Tidak ditemukan,2030,-1,1000
+1000,Sorted,Tidak ditemukan,2030,-1,1000
+5000,Random,Awal,1990,9,10
+5000,Sorted,Awal,1990,0,1
+5000,Random,Tengah,2008,13,14
+5000,Sorted,Tengah,2008,2365,2366
+5000,Random,Akhir,2026,21,22
+5000,Sorted,Akhir,2026,4869,4870
+5000,Random,Tidak ditemukan,2030,-1,5000
+5000,Sorted,Tidak ditemukan,2030,-1,5000
+10000,Random,Awal,1990,9,10
+10000,Sorted,Awal,1990,0,1
+10000,Random,Tengah,2008,13,14
+10000,Sorted,Tengah,2008,4782,4783
+10000,Random,Akhir,2026,21,22
+10000,Sorted,Akhir,2026,9721,9722
+10000,Random,Tidak ditemukan,2030,-1,10000
+10000,Sorted,Tidak ditemukan,2030,-1,10000
